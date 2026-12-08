@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Examinateur TCF – Actualiser ses connaissances (expression orale)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --if:#114A9F; --blue:#1a4ea1; --blue2:#3558a2; --teal:#13806f; --orange:#c8553d; --navy:#2b3a67; --purple:#5b4b9a;
+  --gold:#a77a0c; --red:#b23a48; --ok:#1f8a4c; --ko:#c0392b;
+  --bg:#eef2f9; --card:#fff; --ink:#1d2433; --muted:#5d6678; --line:#dde3ee;
+  --r:14px; --sh:0 6px 24px rgba(17,74,159,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:Lato,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer}
+q{quotes:"« " " »"}
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:14px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);flex:0 0 auto;z-index:5}
+header img{height:42px;width:auto;display:block}
+.htitle{flex:1;min-width:0}
+.htitle b{display:block;font-size:17px;color:var(--if);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htitle span{font-size:12px;color:var(--muted)}
+.prog{height:6px;background:#e3e8f3;border-radius:6px;margin-top:5px;overflow:hidden;max-width:420px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal),var(--orange));border-radius:6px;transition:width .6s ease}
+.score{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--if);background:#eef3fc;border-radius:30px;padding:6px 12px;font-size:15px;white-space:nowrap}
+.score.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.18);background:#dff3e7}}
+.ctrl{display:flex;gap:6px;position:relative}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:17px}
+.icon-btn.off{opacity:.45}
+.vol{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:12px 14px;width:220px;font-size:13px;z-index:20}
+.vol input{width:100%}
+.vol .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.eq i{width:3px;background:var(--if);border-radius:2px;animation:eq 1s infinite ease-in-out}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+.paused .eq i{animation:none;height:3px}
+/* ---------- tabs ---------- */
+nav{display:flex;gap:6px;padding:8px 16px;background:#f8faff;border-bottom:1px solid var(--line);overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:30px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--muted);cursor:default;white-space:nowrap}
+.tab .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#e8ecf4;font-weight:700;font-size:12px;flex:0 0 auto}
+.tab.cur{border-color:var(--c);color:var(--c);font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 15%,transparent)}
+.tab.cur .n{background:var(--c);color:#fff}
+.tab.done .n{background:var(--ok);color:#fff}
+.tab.lock{opacity:.55}
+/* ---------- main ---------- */
+main{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 18px 28px}
+.shead{background:var(--c);color:#fff;border-radius:var(--r);padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--sh);margin-bottom:14px;position:relative;overflow:hidden}
+.shead::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08)}
+.shead .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:700}
+.shead h2{margin:2px 0 0;font-size:22px;line-height:1.2}
+.shead .badge{margin-left:auto;background:rgba(255,255,255,.18);border-radius:20px;padding:5px 11px;font-size:12px;white-space:nowrap;font-weight:700}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px 22px;animation:rise .4s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card h3{color:var(--if);margin:20px 0 10px;font-size:17px}
+.card p{line-height:1.55;margin:0 0 10px}
+.lead{font-size:16.5px}
+.hint{font-size:13px;color:var(--muted);font-style:italic}
+.note{font-size:14px;background:#f3f6fc;border-radius:10px;padding:10px 14px}
+.act-type{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);padding:4px 10px;border-radius:20px;margin-bottom:8px}
+.prompt{font-size:16.5px;font-weight:700;margin:4px 0 14px}
+/* boxes */
+.box{border-radius:10px;padding:12px 16px 4px;margin:14px 0;border-left:5px solid}
+.box-k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:900;margin-bottom:6px}
+.box ul{margin:0 0 8px;padding-left:18px}.box li{margin-bottom:4px;line-height:1.45}
+.box.gold{background:#fdf6e3;border-color:var(--gold)}.box.gold .box-k{color:var(--gold)}
+.box.red{background:#fcecee;border-color:var(--red)}.box.red .box-k{color:var(--red)}
+.box.pro{background:#f0edf8;border-color:var(--purple)}.box.pro .box-k{color:var(--purple)}
+.box.teal{background:#e7f4f1;border-color:var(--teal)}.box.teal .box-k{color:var(--teal)}
+.box.cecrl{background:#eaf0fb;border-color:var(--if)}.box.cecrl .box-k{color:var(--if)}
+.box .src{font-size:12px;color:var(--muted);font-style:italic}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.meta{display:flex;gap:8px;margin-bottom:10px}.meta span{background:#f0f3f9;border-radius:20px;padding:4px 11px;font-size:13px;font-weight:700;color:var(--c)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 14px}
+.phase{background:color-mix(in srgb,var(--c) 8%,#fff);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.phase-h{background:var(--c);color:#fff;text-align:center;font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;border-radius:8px;padding:6px}
+.phase-note{font-size:12px;color:var(--teal);border:1px dashed var(--teal);border-radius:8px;padding:5px;text-align:center}
+.flip{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:58px;padding:10px 12px;text-align:left;transition:transform .25s,background .25s;display:block;width:100%}
+.flip .back{display:none;font-size:14px;line-height:1.4}
+.flip .front{font-weight:700;color:var(--c,var(--if))}
+.flip.on{background:color-mix(in srgb,var(--c,var(--if)) 10%,#fff);border-color:var(--c,var(--if))}
+.flip.on .front{display:none}.flip.on .back{display:block;animation:rise .3s}
+.flip:not(.on)::after{content:"↻";position:absolute;right:10px;top:8px;color:#aab;font-size:13px}
+.flipgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 14px}
+.flip.big{min-height:150px;text-align:center;display:grid;place-items:center}
+.flip.big .front{font-size:28px;line-height:1.5}.flip.big .front b{font-size:16px;color:var(--if)}
+.flip.mid{min-height:116px;display:grid;place-items:center;text-align:center}
+.flip.mid .back{text-align:left}
+.flip em{display:block;margin-top:8px;padding:7px 9px;background:#e5f4ec;border-radius:7px;font-style:normal;font-size:13px;color:#155d36}
+.flip em::before{content:"OUI  ";font-weight:900;font-size:11px}
+.abbr{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}.abbr span{background:#f2f4f8;border-radius:8px;padding:4px 9px}
+/* switch & rebours */
+.switch2{display:inline-flex;background:#eef1f7;border-radius:30px;padding:4px;margin:6px 0 12px;flex-wrap:wrap}
+.switch2 button{border:0;background:transparent;padding:8px 16px;border-radius:30px;font-weight:700;color:var(--muted)}
+.switch2 button.on{background:var(--if);color:#fff;box-shadow:0 2px 8px rgba(17,74,159,.3)}
+.rebours{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;counter-reset:r}
+.rebours li{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:10px 14px 10px 52px;position:relative;transition:all .4s;counter-increment:r}
+.rebours li::before{content:counter(r);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--if);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.rebours li b{display:block;color:var(--if)}.rebours li span{font-size:14px;color:var(--muted)}
+.rebours li:last-child{background:#fdf0ec;border-color:var(--orange)}.rebours li:last-child b{color:var(--orange)}
+.rebours.up{flex-direction:column-reverse}
+.rebours.up li::before{background:var(--orange)}
+.rebours.up li span{color:var(--ink);font-weight:700}
+.rebours:not(.up) li span{display:none}
+/* trio duo five */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.trio div,.duo div{background:#e8f4f1;border-radius:10px;padding:10px 12px}
+.trio b,.duo b{display:block;color:var(--teal);margin-bottom:3px}.trio span,.duo span{font-size:14px;line-height:1.4}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.duo div{background:color-mix(in srgb,var(--c) 8%,#fff);border-left:4px solid var(--c)}.duo b{color:var(--c)}
+.five{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.five span{background:var(--orange);color:#fff;border-radius:30px;padding:7px 14px;font-weight:700;font-size:14px;animation:rise .4s backwards}
+.five span:nth-child(2){animation-delay:.1s}.five span:nth-child(3){animation-delay:.2s}.five span:nth-child(4){animation-delay:.3s}.five span:nth-child(5){animation-delay:.4s}
+/* accordions */
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.acc details{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.acc summary{padding:10px 0;font-weight:700;cursor:pointer;list-style:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";float:right;color:var(--if);font-weight:900}
+.acc details[open]{background:#fff;border-color:var(--if)}
+.acc details[open] summary::after{content:"–"}
+.acc details p{font-size:14px;margin:0 0 10px}
+.steps3{margin:0;padding-left:20px}.steps3 li{margin-bottom:8px;line-height:1.45}
+/* doc & qtable */
+.docbox{background:#f7f5ef;border:1px solid #e7e0cc;border-radius:10px;padding:12px 16px;margin:10px 0;font-size:14.5px}
+.doc-k{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.docbox p{margin:0;line-height:1.6}
+.qtable{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.qrow{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;align-items:start;border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.qrow span:last-child{grid-column:2;font-size:14px;color:var(--muted)}
+.tag{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:4px 7px;text-align:center;grid-row:span 2}
+.tag.ok{background:#dcf1e4;color:var(--ok)}.tag.ko{background:#fbe1e1;color:var(--ko)}
+/* stepper */
+.stepper{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.stepper-btns{display:grid;grid-template-columns:repeat(4,1fr)}
+.stepper-btns button{border:0;background:#eef6f4;padding:11px 6px;font-weight:700;color:var(--teal);border-right:1px solid #fff}
+.stepper-btns button.on{background:var(--teal);color:#fff}
+.stepper-p{padding:14px 16px;line-height:1.5}
+.stepper-p q{display:block;margin-top:8px;background:#f4f8f7;border-left:4px solid var(--teal);padding:8px 12px;border-radius:6px;font-style:italic}
+/* flow */
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+.flow i{color:var(--muted);font-style:normal;font-weight:900}
+.flow .f-b{background:#e6edf9;color:var(--blue);border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px}
+.flow .f-o{background:#fbe9e4;color:var(--orange);border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px}
+.flow .f-g{border:2px dashed var(--teal);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;text-align:center}
+.flow .f-g em{font-style:normal;background:#e3f3ef;color:var(--teal);font-weight:700;border-radius:6px;padding:5px 9px;font-size:13px}
+.flow .f-g small{color:var(--teal);font-size:11px}
+.chips-static{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chips-static span{background:#e3f3ef;color:#0e5e52;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:700}
+/* grille */
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grille div{border-left:5px solid var(--c);background:#f7f9fd;border-radius:10px;padding:10px 12px}
+.grille b{display:block;color:var(--c);margin-bottom:6px}
+.grille label{display:flex;gap:8px;font-size:14px;line-height:1.4;margin-bottom:6px;cursor:pointer}
+.grille input{accent-color:var(--c);margin-top:3px;flex:0 0 auto;width:17px;height:17px}
+.minifiche{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.minifiche div{display:grid;grid-template-columns:190px 1fr;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
+.minifiche div:last-child{border:0;background:#fff7f4}
+.minifiche b{color:var(--if)}
+/* ---------- activities ---------- */
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;line-height:1.4;transition:all .15s}
+.opt .l{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid #c8d0de;display:grid;place-items:center;font-weight:900;font-size:13px;color:var(--muted)}
+.opt.multi .l{border-radius:7px}
+.opt:hover:not(:disabled){border-color:#b8c6e0;transform:translateX(3px)}
+.opt.sel{border-color:var(--if);background:#f0f5ff}.opt.sel .l{background:var(--if);border-color:var(--if);color:#fff}
+.opt.ok{border-color:var(--ok);background:#ecf8f1}.opt.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ko{border-color:var(--ko);background:#fdf0ef}.opt.ko .l{background:var(--ko);border-color:var(--ko);color:#fff}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+.opt:disabled{cursor:default}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.items.tf,.items.fiche{grid-template-columns:1fr}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;transition:all .2s}
+.item p{margin:0 0 9px;line-height:1.45;font-weight:700}
+.item .k{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--purple);font-weight:900;margin-bottom:3px}
+.item.set{border-color:#b9c7e3}
+.item.ok{border-color:var(--ok);background:#f4fbf7}.item.ko{border-color:var(--ko);background:#fdf5f4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid #c9d2e3;background:#f7f9fc;border-radius:20px;padding:6px 12px;font-size:13.5px;font-weight:700;color:#3a4459;transition:all .15s}
+.chip:hover:not(:disabled){border-color:var(--if)}
+.chip.sel{background:var(--if);border-color:var(--if);color:#fff}
+.chip.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.chip.bad{background:var(--ko);border-color:var(--ko);color:#fff;text-decoration:line-through}
+.chip.should{border-color:var(--ok);color:var(--ok);background:#ecf8f1}
+.chip:disabled{cursor:default}
+.items.tf .item{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.items.tf .item p{flex:1 1 300px;margin:0}
+.items.tf .why{flex-basis:100%}
+.items.fiche .item{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center}
+.items.fiche .item p{margin:0;font-weight:400}
+.items.fiche .why{grid-column:1/-1}
+.why{font-size:13.5px;line-height:1.45;margin-top:8px;padding:7px 10px;border-radius:8px;background:#f2f4f8;color:#3c4558;animation:rise .3s}
+.item.ok .why{background:#e3f4ea}.item.ko .why{background:#fbe7e5}
+.fiche-head{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fiche-head span{background:#f0edf8;border-radius:8px;padding:5px 10px;font-size:13.5px}
+.fiche-head b{color:var(--purple);margin-right:4px}
+/* order */
+.ord{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ord h4{margin:0 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.pool{display:flex;flex-direction:column;gap:8px}
+.pool button{border:2px dashed #c3cde0;background:#fff;border-radius:10px;padding:10px 12px;text-align:left;line-height:1.35;transition:all .15s}
+.pool button:hover{border-color:var(--if);background:#f4f7fd;transform:translateX(3px)}
+.seq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-height:60px;border-radius:12px}
+.seq:empty::before{content:"Touchez les éléments à gauche, dans l’ordre.";display:block;color:#9aa3b5;font-size:14px;padding:16px;border:2px dashed #dde3ee;border-radius:12px;text-align:center}
+.seq li{display:flex;gap:10px;align-items:center;background:#f0f5ff;border:2px solid #c8d6f0;border-radius:10px;padding:9px 12px;line-height:1.35;animation:rise .25s}
+.seq li .n{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--if);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px}
+.seq li .x{margin-left:auto;border:0;background:transparent;color:#99a;font-size:18px;padding:0 4px}
+.seq li.ok{background:#ecf8f1;border-color:var(--ok)}.seq li.ok .n{background:var(--ok)}
+.seq li.ko{background:#fdf0ef;border-color:var(--ko)}.seq li.ko .n{background:var(--ko)}
+.expected{margin-top:12px;font-size:14px;background:#ecf8f1;border-radius:10px;padding:10px 14px}
+.expected ol{margin:6px 0 0;padding-left:20px}
+.ctx{margin-bottom:14px}
+/* feedback */
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;animation:rise .35s}
+.fb .ic{font-size:26px;line-height:1}
+.fb b{display:block;font-size:16px;margin-bottom:3px}
+.fb.good{background:#e6f5ec;border:1px solid #bfe3cd}.fb.mid{background:#fff6e0;border:1px solid #f0dca6}.fb.bad{background:#fdecea;border:1px solid #f2c4bf}
+.fb p{margin:0;font-size:14.5px}
+.validate{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* buttons */
+.btn{border:0;border-radius:30px;padding:12px 22px;font-weight:900;font-size:15px;background:var(--if);color:#fff;box-shadow:0 4px 14px rgba(17,74,159,.28);transition:transform .15s,opacity .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--if);border:2px solid var(--if);box-shadow:none}
+.btn.orange{background:var(--orange);box-shadow:0 4px 14px rgba(200,85,61,.3)}
+.btn.small{padding:8px 14px;font-size:13px}
+/* footer */
+footer{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.dots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:#d6dce8;transition:all .3s}
+.dots i.d{background:#9fb3d9}.dots i.c{background:var(--if);width:24px;border-radius:6px}
+.dots i.a::after{content:""}
+/* welcome */
+.welcome{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch}
+.hero{background:linear-gradient(135deg,var(--if),#2a64c4);color:#fff;border-radius:var(--r);padding:26px;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero::before{width:260px;height:260px;right:-80px;bottom:-90px}.hero::after{width:120px;height:120px;right:90px;top:-50px}
+.hero .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.85;font-weight:900}
+.hero h1{font-size:34px;line-height:1.1;margin:8px 0 10px}
+.hero p{opacity:.95;line-height:1.5;margin:0 0 14px;position:relative}
+.bars{display:flex;gap:6px;margin:10px 0 16px}.bars i{height:6px;flex:1;border-radius:4px}
+.hero ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;position:relative}
+.hero li{background:rgba(255,255,255,.12);border-radius:8px;padding:7px 10px;font-size:13.5px}
+.hero li b{margin-right:6px}
+.form{background:#fff;border-radius:var(--r);padding:24px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.form img{width:150px;align-self:flex-start}
+.form label{font-size:13px;font-weight:700;color:var(--muted)}
+.form input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;margin-top:5px;outline:none;transition:border .2s}
+.form input:focus{border-color:var(--if)}
+.form .small{font-size:12.5px;color:var(--muted);line-height:1.45}
+.resume{background:#eef3fc;border-radius:12px;padding:12px 14px;font-size:14px}
+.resume .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+/* bilan */
+.bilan{display:grid;grid-template-columns:300px 1fr;gap:18px}
+.ring{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:22px;text-align:center}
+.ring > svg{width:190px;height:190px}
+.ring .pct{font-size:44px;font-weight:900;fill:var(--if)}
+.ring .mention{font-weight:900;color:var(--if);font-size:18px;margin:6px 0 4px}
+.mods{display:flex;flex-direction:column;gap:9px}
+.mod{display:grid;grid-template-columns:28px 1fr 90px;gap:10px;align-items:center}
+.mod .n{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px}
+.mod .bar{height:12px;background:#eef1f6;border-radius:8px;overflow:hidden;margin-top:4px}
+.mod .bar i{display:block;height:100%;width:0;background:var(--c);border-radius:8px;transition:width 1.2s ease}
+.mod .t{font-size:14px;font-weight:700}
+.mod .v{text-align:right;font-weight:900;color:var(--c)}
+.golden{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.golden div{background:#fdf6e3;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.4}
+.golden b{display:block;color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.final-msg{background:linear-gradient(135deg,#fff,#eef3fc);border:2px solid var(--if);border-radius:var(--r);padding:18px 20px;margin-top:16px;font-size:16px;line-height:1.5}
+.final-msg .sig{display:block;margin-top:8px;font-weight:900;color:var(--if)}
+/* misc */
+.float{position:fixed;font-weight:900;font-size:22px;color:var(--ok);pointer-events:none;z-index:50;animation:flt 1.1s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.15)}
+@keyframes flt{to{transform:translateY(-60px);opacity:0}}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:30px;font-weight:700;z-index:60;box-shadow:var(--sh);animation:rise .3s;max-width:90vw;text-align:center}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+.modal{position:fixed;inset:0;background:rgba(20,30,50,.45);display:grid;place-items:center;z-index:80;padding:20px}
+.modal div{background:#fff;border-radius:16px;padding:22px;max-width:420px;box-shadow:var(--sh)}
+.modal .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+/* responsive */
+@media (max-width:860px){
+  .welcome,.bilan{grid-template-columns:1fr}
+  .phases,.flipgrid,.trio{grid-template-columns:1fr}
+  .flipgrid.three{grid-template-columns:1fr 1fr}
+  .items,.ord,.acc,.grille,.golden,.duo{grid-template-columns:1fr}
+  .tab .lbl{display:none}.tab.cur .lbl{display:inline}.tab{flex:0 0 auto}
+  .minifiche div{grid-template-columns:1fr;gap:2px}
+  .qrow{grid-template-columns:1fr}.qrow span:last-child{grid-column:1}.tag{grid-row:auto;justify-self:start}
+  .shead h2{font-size:19px}
+  .hero h1{font-size:28px}
+}
+@media (max-width:560px){
+  header{gap:8px;padding:6px 10px}header img{height:34px}
+  .htitle span{display:none}.htitle b{font-size:15px}
+  .score{padding:5px 9px;font-size:13px}
+  .icon-btn{width:34px;height:34px;font-size:15px}
+  nav{padding:6px 10px}.tab{padding:5px 9px}
+  .wrap{padding:12px 10px 22px}.card{padding:16px 14px}
+  .flipgrid.three{grid-template-columns:1fr}
+  .hero ul{grid-template-columns:1fr}
+  .shead{padding:12px 14px}.shead .badge{display:none}
+  .stepper-btns{grid-template-columns:1fr 1fr}
+  .switch2 button{padding:7px 11px;font-size:13px}
+  .items.fiche .item{grid-template-columns:1fr}
+  .btn{padding:11px 16px;font-size:14px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  header{padding:4px 12px}header img{height:30px}.htitle span{display:none}.prog{margin-top:3px}
+  nav{padding:4px 12px}.tab{padding:4px 9px;font-size:12px}.tab .n{width:19px;height:19px;font-size:11px}
+  .tab .lbl{display:none}.tab.cur .lbl{display:inline}
+  footer{padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+  .btn{padding:8px 16px;font-size:14px}
+  .wrap{padding:10px 14px 18px}.shead{padding:8px 14px;margin-bottom:10px}.shead h2{font-size:17px}
+  .phases,.trio{grid-template-columns:repeat(3,1fr)}
+  .flipgrid{grid-template-columns:repeat(3,1fr)}
+  .items{grid-template-columns:1fr 1fr}.ord{grid-template-columns:1fr 1fr}
+  .flip.big{min-height:110px}
+  .tab{flex:0 0 auto}
+  .welcome{grid-template-columns:1.1fr .9fr;gap:12px}
+  .hero{padding:16px}.hero h1{font-size:22px;margin:4px 0 6px}.hero p{font-size:13.5px;margin-bottom:6px}.hero ul{display:none}.bars{margin:6px 0 10px}
+  .form{padding:14px;gap:7px}.form input{padding:8px 12px;margin-top:3px}
+  .bilan{grid-template-columns:250px 1fr}.ring > svg{width:140px;height:140px}
+}
+
+/* ====== V2 : enrichissement visuel ====== */
+.ic{flex:0 0 auto;vertical-align:-3px}
+.box-k,.meta span,.hint,.act-type,.doc-k,.switch2 button,.acc summary,.btn,.score,.resume,.small,.obj{display:inline-flex;align-items:center;gap:6px}
+.box-k{display:flex}.hint{display:flex}.small{display:block}.small .ic{margin-right:4px}
+.box.gold .ic,.box.red .ic,.box.pro .ic,.box.teal .ic,.box.cecrl .ic{opacity:.95}
+.acc summary{display:flex}.acc summary .ic{color:var(--if)}
+.icon-btn .ic{color:var(--if)}
+.tab .n .ic{vertical-align:0}
+.score .sic{display:inline-flex;color:#e2a516}
+.shead{align-items:center}
+.sh-ic{flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff;position:relative;z-index:1}
+.sh-tx{min-width:0;position:relative;z-index:1}
+.shead .obj{font-size:13.5px;opacity:.92;margin-top:5px;line-height:1.35;align-items:flex-start}
+.shead .obj .ic{margin-top:1px}
+.shead .badge{display:inline-flex;align-items:center;gap:5px;position:relative;z-index:1}
+.illus{width:100%;height:auto;display:block}
+.spot{float:right;width:250px;max-width:40%;margin:0 0 12px 18px;border-radius:16px;overflow:hidden;animation:rise .5s ease}
+.card h3.lt{display:flex;align-items:center;gap:8px;color:var(--c,var(--if))}
+.card h3.lt .ic{color:var(--c,var(--if))}
+.fi{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#eef3fc;color:var(--if);margin:0 auto 8px;font-style:normal}
+.flip.big .front{font-size:16px;line-height:1.3}
+.box{clear:both}
+/* schémas */
+.schema{margin:18px 0 8px;background:#fafbfe;border:1px solid var(--line);border-radius:14px;padding:12px 14px;clear:both}
+.schema figcaption{font-weight:900;color:var(--if);display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:15px}
+.schema.small{max-width:440px;margin-left:auto;margin-right:auto}
+.schema-wide{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
+.schema-svg{width:100%;height:auto;display:block}
+.schema-narrow{display:none;list-style:none;margin:0;padding:0}
+.schema-narrow li{background:var(--c);color:#fff;border-radius:22px;padding:8px 14px;text-align:center;font-weight:900;position:relative;margin-bottom:30px}
+.schema-narrow li span{position:absolute;left:0;right:0;top:calc(100% + 6px);color:var(--muted);font-weight:400;font-style:italic;font-size:12.5px}
+.schema-narrow li span::before{content:"↓ "}
+.schema-narrow li:last-child{margin-bottom:28px}
+.schema-narrow li:last-child span::before{content:"↺ "}
+/* en-tête d'activité */
+.act-card{border-top:5px solid var(--c);padding-top:16px}
+.act-head{display:flex;align-items:center;gap:14px}
+.ah-ic{flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);display:grid;place-items:center}
+.ah-tx{flex:1;min-width:0}.ah-tx h3{margin:2px 0 0!important}
+.act-type{margin-bottom:0}
+.ah-count{flex:0 0 auto;text-align:center;background:#f4f6fb;border-radius:12px;padding:6px 12px;line-height:1.1}
+.ah-count b{font-size:22px;color:var(--c)}.ah-count span{color:var(--muted);font-weight:700}
+.ah-count small{display:block;font-size:11px;color:var(--muted)}
+.ah-bar{height:5px;background:#eef1f6;border-radius:4px;margin:12px 0 14px;overflow:hidden}
+.ah-bar i{display:block;height:100%;width:0;background:var(--c);border-radius:4px;transition:width .35s ease}
+.prompt{background:#f7f9fd;border-left:4px solid var(--c);border-radius:8px;padding:10px 14px}
+.fb-ic{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.fb.good .fb-ic{background:var(--ok)}.fb.mid .fb-ic{background:#d39b14}.fb.bad .fb-ic{background:var(--if)}
+/* accueil */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:center;margin-bottom:18px}
+.hero-tx{position:relative;z-index:1}
+.hero-ill{position:relative;z-index:1}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px}
+.hero-pills span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border-radius:20px;padding:6px 12px;font-size:13.5px;font-weight:700}
+.welcome{grid-template-columns:1.1fr .9fr}
+.route-card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:20px 22px}
+.route-card h3,.form .fh{margin:0 0 12px;color:var(--if);display:flex;align-items:center;gap:8px;font-size:17px}
+.route-card ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;position:relative}
+.route-card li{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;background:#f8fafd;border:1px solid var(--line)}
+.route-card .ri{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:var(--c);color:#fff;display:grid;place-items:center}
+.route-card li div{flex:1;min-width:0}.route-card li b{display:block;font-size:14.5px;color:var(--ink)}
+.route-card li small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.route-card li em{font-style:normal;font-size:12px;font-weight:700;color:var(--c);white-space:nowrap}
+/* transition */
+.trans{position:fixed;inset:0;background:rgba(17,30,60,.5);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:85;padding:16px;animation:fade .25s}
+.trans.out{opacity:0;transition:opacity .25s}
+@keyframes fade{from{opacity:0}}
+.trans-card{background:#fff;border-radius:20px;max-width:620px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.trans-top{display:flex;align-items:center;gap:12px;padding:16px 20px;background:color-mix(in srgb,var(--c) 10%,#fff)}
+.trans-top .tick{width:42px;height:42px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.trans-top div{flex:1}.trans-top small{display:block;color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.trans-top b{color:var(--c);font-size:17px}
+.trans-top .tp{font-size:26px;font-weight:900;color:var(--c)}
+.trans-bar{height:6px;background:#eef1f6}.trans-bar i{display:block;height:100%;width:0;background:var(--c);transition:width 1s ease}
+.trans-next{display:grid;grid-template-columns:220px 1fr;gap:18px;padding:20px;align-items:center}
+.trans-next figure{margin:0}
+.trans-next small{display:flex;align-items:center;gap:5px;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.trans-next h3{margin:6px 0;font-size:20px;color:var(--ink)}
+.trans-next p{display:flex;gap:6px;align-items:flex-start;color:var(--muted);font-size:14.5px;line-height:1.45;margin:0 0 14px}
+.trans-next p .ic{margin-top:2px}
+/* bilan */
+.revoir{display:flex;flex-direction:column;gap:8px}
+.revoir div{border-left:4px solid var(--c);background:#f8fafd;border-radius:8px;padding:9px 12px}
+.revoir b{display:flex;justify-content:space-between;gap:10px;color:var(--c);font-size:14.5px}
+.revoir b span{white-space:nowrap}
+.revoir p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.final-msg{display:flex;gap:18px;align-items:center}
+.final-msg figure{margin:0;flex:0 0 170px}
+.final-msg p{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px}
+.final-msg p .ic{margin-top:3px;color:var(--if)}
+.card h3 .ic,.ring .ic{vertical-align:-3px}
+.card h3{display:flex;align-items:center;gap:8px}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}.hero-ill{max-width:440px;margin:0 auto;width:100%}
+  .welcome{grid-template-columns:1fr}
+  .spot{max-width:46%;width:220px}
+  .trans-next{grid-template-columns:1fr}.trans-next figure{max-width:260px;margin:0 auto}
+}
+@media (max-width:700px){ .schema-wide{display:none}.schema-narrow{display:block} }
+.mailnote{display:flex;gap:7px;align-items:flex-start;text-align:left;font-size:14px;font-weight:700;color:var(--orange);margin:8px 0 0;background:#fdf0ec;border-radius:10px;padding:9px 11px}.mailnote .ic{margin-top:1px}
+@media (max-width:560px){
+  .spot{float:none;width:100%;max-width:300px;margin:0 auto 12px;display:block}
+  .sh-ic{width:40px;height:40px;border-radius:11px}.sh-ic .ic{width:20px;height:20px}
+  .shead .obj{font-size:12.5px}
+  .act-head{gap:10px}.ah-ic{width:40px;height:40px}.ah-count{padding:5px 8px}.ah-count b{font-size:18px}
+  .final-msg{flex-direction:column;align-items:flex-start}.final-msg figure{flex-basis:auto;width:150px;align-self:center}
+  .route-card{padding:16px 14px}
+  .shead .badge{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .hero{grid-template-columns:1.2fr .8fr;padding:14px 18px;margin-bottom:12px}.hero-ill{max-width:none}
+  .hero-pills{display:none}
+  .welcome{grid-template-columns:1.1fr .9fr}
+  .route-card li small{display:none}.route-card li{padding:6px 8px}.route-card .ri{width:30px;height:30px}
+  .spot{width:190px}
+  .shead .obj{display:none}.sh-ic{width:36px;height:36px}
+  .trans-next{grid-template-columns:170px 1fr;padding:14px}.trans-top{padding:10px 16px}
+  .schema-wide{display:block}.schema-narrow{display:none}
+  .ah-ic{display:none}.act-card{padding-top:10px}.ah-bar{margin:8px 0 10px}.ah-count b{font-size:17px}.ah-count small{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.trk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.trk-b{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink,#1d2433);transition:border .2s,background .2s}
+.trk-b b{display:block;font-size:14.5px;color:var(--if)}.trk-b small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.trk-b.on{border-color:var(--if);background:#eef3fc;box-shadow:0 0 0 3px rgba(17,74,159,.12)}
+@media (max-width:420px){.trk{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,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" alt="Institut français de Rabat">
+  <div class="htitle"><b>Examinateur TCF · mise à jour</b><span id="hsub">Autoformation · environ 30 minutes</span><div class="prog"><i id="progbar"></i></div></div>
+  <div class="score" id="score"><span class="sic"></span><span id="pts">0</span> pts</div>
+  <div class="ctrl">
+    <button class="icon-btn paused" id="musicBtn" title="Musique" aria-label="Musique"><span class="eq"><i></i><i></i><i></i></span></button>
+    <button class="icon-btn" id="sfxBtn" title="Effets sonores" aria-label="Effets sonores"></button>
+    <div class="vol" id="volPanel" hidden>
+      <b>Musique d’ambiance</b>
+      <input type="range" id="vol" min="0" max="100" value="45" aria-label="Volume">
+      <div class="row"><span>Lo-fi calme</span><button class="btn small ghost" id="musicToggle">Couper</button></div>
+    </div>
+  </div>
+</header>
+<nav id="tabs"></nav>
+<main id="main"><div class="wrap" id="view"></div></main>
+<footer id="foot">
+  <button class="btn ghost" id="prevBtn">‹ Précédent</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="nextBtn">Continuer ›</button>
+</footer>
+<canvas id="confetti"></canvas>
+<script>
+/* ================== ICÔNES (jeu homogène, trait 1,9) ================== */
+const ICONS = {
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/>',
+  example:'<path d="M4 5h16v11h-9l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+  activity:'<path d="M5 3l5.5 15 2.3-6.2L19 9.5z"/><path d="M13 13l6 6"/>',
+  chart:'<path d="M4 20h16"/><rect x="6" y="11" width="3" height="7" rx="1"/><rect x="11" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  alert:'<path d="M12 4L2.8 20h18.4z"/><path d="M12 10v4.5M12 17.2v.01"/>',
+  cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5"/>',
+  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M8 7.5h8"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  tap:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',
+  chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+  hand:'<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5A5.5 5.5 0 0 1 4 15.5V12a1.5 1.5 0 0 1 3 0v1"/>',
+  board:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l4-4 4 4M9 8h6M12 8v5"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  headphones:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  cloud:'<path d="M7 18a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 8.6a4.6 4.6 0 0 1 .4 9.4z"/>',
+  ticket:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7.5v2M14 11v2M14 14.5v2"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.3M12 17v.01"/>',
+  doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  grid:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.5l1-.5v3M3.8 11.2a1 1 0 1 1 1.6 1.1L4 13.5h2M4 17h1.6l-.8 1.2a.9.9 0 1 1-.9 1.2"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  checks:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 12.5l3 3 6-6.5"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  belloff:'<path d="M6 16v-5a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8"/><path d="M10 21h4M3 3l18 18"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><circle cx="12" cy="12" r="6.5"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+function ic(n, s){ return `<svg class="ic" viewBox="0 0 24 24" width="${s||18}" height="${s||18}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`; }
+
+/* ================== ILLUSTRATIONS FLAT ORIGINALES ================== */
+const P = { b1:'#114A9F', b2:'#3558A2', bl:'#DCE6F7', bll:'#EEF3FC', t:'#13806F', t2:'#21AB88', tl:'#CDEBE4', c:'#E8735A', c2:'#C8553D', cl:'#FBDCD2', s:'#F5F0E6', ink:'#1D2433', g:'#C9D2E3', g2:'#E6EAF2', w:'#FFFFFF', gold:'#E9B949' };
+const SK = ['#C68B59','#8D5A3B','#EBC39C','#A86E45'], HR = ['#2B2B33','#4A3022','#1E1E24','#6B4A35'];
+const SVGF = 'font-family="Lato,Segoe UI,Helvetica,Arial,sans-serif"';
+
+function standing(x,y,s,o){
+  const hair = o.hs==='bun' ? `<path d="M-12.5 -101 q-1 -16 12.5 -16 q13.5 0 12.5 16 q-5 -7 -12.5 -7 q-7.5 0 -12.5 7z" fill="${o.hair}"/><circle cx="0" cy="-119" r="6.5" fill="${o.hair}"/>`
+    : o.hs==='long' ? `<path d="M-13 -99 q-2 -19 13 -19 q15 0 13 19 l1 22 q-4 3 -8 0 l-1 -18 q-5 -5 -10 0 l-1 18 q-4 3 -8 0z" fill="${o.hair}"/>`
+    : `<path d="M-12.5 -101 q-1 -16 12.5 -16 q13.5 0 12.5 16 q-4 -8 -12.5 -8 q-8.5 0 -12.5 8z" fill="${o.hair}"/>`;
+  const armR = o.point ? `<path d="M15 -76 q14 -8 26 -26" stroke="${o.top}" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="42" cy="-104" r="5" fill="${o.skin}"/>`
+    : `<path d="M15 -76 q7 14 5 32" stroke="${o.top}" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="20" cy="-42" r="5" fill="${o.skin}"/>`;
+  const prop = o.sheet ? `<rect x="-34" y="-66" width="18" height="24" rx="2" fill="#fff" stroke="${P.g}" stroke-width="1.5" transform="rotate(-8 -25 -54)"/>` : '';
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".07"/>
+    <rect x="-13" y="-46" width="11" height="46" rx="5" fill="${o.bottom}"/><rect x="2" y="-46" width="11" height="46" rx="5" fill="${o.bottom}"/>
+    <path d="M-18 -42 v-26 q0 -16 18 -17 q18 1 18 17 v26z" fill="${o.top}"/>
+    <path d="M-15 -76 q-7 14 -5 32" stroke="${o.top}" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="-20" cy="-42" r="5" fill="${o.skin}"/>
+    ${armR}${prop}
+    <rect x="-4" y="-92" width="8" height="9" fill="${o.skin}"/>
+    <circle cx="0" cy="-102" r="12" fill="${o.skin}"/>${hair}
+    ${o.collar?`<path d="M-6 -85 l6 7 l6 -7" fill="none" stroke="#fff" stroke-width="2"/>`:''}
+  </g>`;
+}
+function back(x,y,s,o){ // apprenant vu de dos, assis
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-24 0 q0 -30 24 -33 q24 3 24 33z" fill="${o.top}"/>
+    <rect x="-4.5" y="-40" width="9" height="9" fill="${o.skin}"/>
+    <circle cx="0" cy="-47" r="13" fill="${o.hair}"/>
+    ${o.hs==='bun'?`<circle cx="0" cy="-62" r="6" fill="${o.hair}"/>`:''}
+    ${o.raise?`<path d="M18 -26 q10 -18 8 -44" stroke="${o.top}" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="26" cy="-73" r="5" fill="${o.skin}"/>`:''}
+  </g>`;
+}
+function bust(x,y,s,o){ // personne assise de profil (3/4), tournée vers la droite (dir=1) ou la gauche (-1)
+  const d=o.dir||1;
+  return `<g transform="translate(${x} ${y}) scale(${s*d} ${s})">
+    <path d="M-20 0 v-30 q0 -18 20 -19 q18 1 20 19 v30z" fill="${o.top}"/>
+    <path d="M14 -34 q14 10 26 14" stroke="${o.top}" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="41" cy="-20" r="4.5" fill="${o.skin}"/>
+    <rect x="-3.5" y="-56" width="8" height="9" fill="${o.skin}"/>
+    <circle cx="2" cy="-66" r="12" fill="${o.skin}"/>
+    <path d="M-10 -64 q-3 -17 12 -17 q14 0 12 12 q-7 -5 -13 -4 q-4 3 -3 10z" fill="${o.hair}"/>
+    ${o.hs==='long'?`<path d="M-11 -66 q-4 14 2 24 q5 1 7 -3 q-5 -9 -2 -20z" fill="${o.hair}"/>`:''}
+  </g>`;
+}
+function bubble(x,y,w,h,fill,stroke,tail,lines){
+  const tx = tail==='r' ? x+w-18 : x+18, td = tail==='r' ? 8 : -8;
+  let ls=''; for(let i=0;i<(lines||2);i++){ ls+=`<rect x="${x+12}" y="${y+12+i*10}" width="${(w-24)*(i%2?0.6:1)}" height="4" rx="2" fill="${stroke||P.b1}" opacity=".55"/>`; }
+  return `<g>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" ${stroke?`stroke="${stroke}" stroke-width="1.5"`:''}/>
+    <path d="M${tx-6} ${y+h-1} l${td} 11 l4 -11z" fill="${fill}" ${stroke?`stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"`:''}/>
+    <rect x="${tx-7}" y="${y+h-3}" width="10" height="3" fill="${fill}"/>${ls}</g>`;
+}
+function gear(cx,cy,r,col){ let t=''; for(let i=0;i<8;i++){ t+=`<rect x="${cx-r*.18}" y="${cy-r*1.28}" width="${r*.36}" height="${r*.5}" rx="2" fill="${col}" transform="rotate(${i*45} ${cx} ${cy})"/>`; }
+  return t+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}"/><circle cx="${cx}" cy="${cy}" r="${r*.4}" fill="#fff"/>`; }
+function svg(vb, inner, cls, label){ return `<svg class="${cls||'illus'}" viewBox="${vb}" role="img" aria-label="${label||''}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`; }
+
+/* ===== icônes supplémentaires ===== */
+Object.assign(ICONS, {
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>',
+  record:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+  idcard:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16.5c.6-2.2 5.4-2.2 7 0M14 10h5M14 14h4"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  ladder:'<path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M4 20V4"/>',
+  scale:'<path d="M12 3v18M5 21h14M5 8h14"/><path d="M5 8l-3 7a3.5 3.5 0 0 0 6 0zM19 8l-3 7a3.5 3.5 0 0 0 6 0z"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+});
+
+/* ===== illustrations ===== */
+const ILL = {
+intro: () => svg('0 0 440 300', `
+  <circle cx="220" cy="150" r="140" fill="#fff" opacity=".10"/>
+  <rect x="20" y="22" width="140" height="92" rx="12" fill="#fff"/>
+  <rect x="34" y="36" width="60" height="9" rx="4" fill="${P.b1}"/>
+  <rect x="34" y="54" width="112" height="14" rx="5" fill="${P.bl}"/><rect x="34" y="54" width="34" height="14" rx="5" fill="${P.b1}"/>
+  <rect x="34" y="74" width="112" height="14" rx="5" fill="${P.tl}"/><rect x="34" y="74" width="62" height="14" rx="5" fill="${P.t}"/>
+  <rect x="34" y="94" width="112" height="14" rx="5" fill="${P.cl}"/><rect x="34" y="94" width="80" height="14" rx="5" fill="${P.c2}"/>
+  <circle cx="352" cy="62" r="42" fill="#fff"/><circle cx="352" cy="62" r="42" fill="none" stroke="${P.t2}" stroke-width="8"/>
+  <path d="M352 62 V34 M352 62 L372 74" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/><rect x="343" y="10" width="18" height="9" rx="3" fill="${P.t2}"/>
+  <rect x="288" y="118" width="100" height="26" rx="13" fill="#fff"/><text x="338" y="137" text-anchor="middle" font-size="16" font-weight="900" fill="${P.b1}" ${SVGF}>12 min</text>
+  <rect x="40" y="232" width="360" height="12" rx="6" fill="#0b3577" opacity=".35"/>
+  ${bust(118,236,1.5,{skin:SK[2],hair:HR[1],top:P.t2,dir:1,hs:'long'})}
+  ${bust(322,236,1.5,{skin:SK[1],hair:HR[0],top:P.c,dir:-1})}
+  <rect x="190" y="196" width="60" height="38" rx="9" fill="${P.ink}"/><circle cx="208" cy="215" r="7" fill="${P.c}"/><rect x="222" y="208" width="20" height="4" rx="2" fill="#fff" opacity=".7"/><rect x="222" y="218" width="14" height="4" rx="2" fill="#fff" opacity=".5"/>
+  ${bubble(40,128,76,40,'#fff',null,'r',2)}
+  ${bubble(262,150,86,36,P.tl,null,'l',2)}
+`, 'illus hero-illus', 'Un examinateur et un candidat, l’enregistreur au centre'),
+
+diag: () => svg('0 0 240 160', `
+  <rect width="240" height="160" rx="16" fill="${P.bll}"/>
+  <rect x="60" y="16" width="120" height="124" rx="12" fill="#fff" stroke="${P.g}" stroke-width="1.5"/>
+  <text x="120" y="82" text-anchor="middle" font-size="58" font-weight="900" fill="${P.b1}" ${SVGF}>8</text>
+  <text x="120" y="104" text-anchor="middle" font-size="12" font-weight="900" fill="${P.t}" ${SVGF}>QUESTIONS ÉCLAIR</text>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${77+i*12.6}" cy="124" r="4.2" fill="${i<5?P.t2:P.g}"/>`).join('')}
+  <path d="M26 44 l14 -2 l-4 14z" fill="${P.c}"/><path d="M200 40 a13 13 0 1 1 -2 20" stroke="${P.c2}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M30 118 l-6 22 l12 -6 l6 10 l4 -22z" fill="${P.gold}"/>
+`, 'illus', 'Diagnostic éclair'),
+
+role: () => svg('0 0 240 160', `
+  <rect width="240" height="160" rx="16" fill="${P.bll}"/>
+  <rect x="14" y="130" width="212" height="9" rx="4" fill="${P.ink}" opacity=".8"/>
+  ${bust(62,130,.95,{skin:SK[2],hair:HR[1],top:P.b2,dir:1,hs:'long'})}
+  ${bust(180,130,.95,{skin:SK[1],hair:HR[0],top:P.c,dir:-1})}
+  ${bubble(20,18,58,30,'#fff',P.b1,'r',1)}
+  <text x="49" y="40" text-anchor="middle" font-size="19" font-weight="900" fill="${P.b1}" ${SVGF}>?</text>
+  ${bubble(100,10,124,48,P.tl,P.t,'l',4)}
+`, 'illus', 'L’examinateur pose peu de questions, le candidat parle longuement'),
+
+durees: () => {
+  const irn = (typeof S!=='undefined' && S.track==='IRN');
+  const segs = irn ? [[3,P.b1,'T1'],[3.5,P.t,'T2'],[3.5,P.c2,'T3']] : [[2,P.b1,'T1'],[2,P.g,'prépa'],[3.5,P.t,'T2'],[4.5,P.c2,'T3']];
+  const tot = segs.reduce((a,s)=>a+s[0],0); let x=22; const parts=segs.map(s=>{ const w=196*s[0]/tot; const r=`<rect x="${x.toFixed(1)}" y="104" width="${w.toFixed(1)}" height="28" fill="${s[1]}"/><text x="${(x+w/2).toFixed(1)}" y="123" text-anchor="middle" font-size="12" font-weight="900" fill="${s[2]==='prépa'?P.ink:'#fff'}" ${SVGF}>${s[2]}</text>`; x+=w; return r; }).join('');
+  return svg('0 0 240 160', `
+  <rect width="240" height="160" rx="16" fill="${P.bll}"/>
+  <circle cx="64" cy="54" r="32" fill="#fff" stroke="${P.b1}" stroke-width="6"/><path d="M64 54 V34 M64 54 L79 63" stroke="${P.ink}" stroke-width="4" stroke-linecap="round"/><rect x="57" y="12" width="14" height="7" rx="2" fill="${P.b1}"/>
+  <rect x="124" y="30" width="96" height="50" rx="12" fill="#fff"/><text x="172" y="64" text-anchor="middle" font-size="26" font-weight="900" fill="${P.b1}" ${SVGF}>${irn?'10':'12'} min</text>
+  <clipPath id="dcl"><rect x="22" y="104" width="196" height="28" rx="14"/></clipPath><g clip-path="url(#dcl)">${parts}</g>
+`, 'illus', 'Durée de l’entretien');
+},
+
+avant: () => svg('0 0 240 160', `
+  <rect width="240" height="160" rx="16" fill="${P.bll}"/>
+  <rect x="14" y="116" width="212" height="12" rx="4" fill="${P.ink}" opacity=".8"/>
+  <rect x="50" y="106" width="140" height="12" rx="3" fill="${P.cl}"/>
+  <rect x="96" y="80" width="48" height="28" rx="7" fill="${P.ink}"/><circle cx="109" cy="94" r="5.5" fill="${P.c}"/><rect x="119" y="89" width="18" height="3.5" rx="1.7" fill="#fff" opacity=".65"/><rect x="119" y="97" width="12" height="3.5" rx="1.7" fill="#fff" opacity=".45"/>
+  <path d="M86 88 a10 10 0 0 0 0 12 M79 84 a17 17 0 0 0 0 20 M154 88 a10 10 0 0 1 0 12 M161 84 a17 17 0 0 1 0 20" stroke="${P.t2}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="16" y="16" width="70" height="44" rx="7" fill="#fff" stroke="${P.g}" stroke-width="1.5"/><circle cx="34" cy="34" r="8" fill="${SK[0]}"/><path d="M24 52 q10 -10 20 0z" fill="${P.b2}"/><rect x="50" y="26" width="28" height="5" rx="2.5" fill="${P.g}"/><rect x="50" y="36" width="22" height="5" rx="2.5" fill="${P.g}"/><rect x="50" y="46" width="26" height="5" rx="2.5" fill="${P.g}"/>
+  <path d="M150 62 a24 24 0 0 1 48 0" stroke="${P.b1}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="143" y="56" width="14" height="24" rx="6" fill="${P.b1}"/><rect x="191" y="56" width="14" height="24" rx="6" fill="${P.b1}"/>
+  <circle cx="108" cy="36" r="15" fill="${P.t2}"/><path d="M101 36 l5 5 l9 -10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+`, 'illus', 'Matériel d’enregistrement, casque et pièce d’identité'),
+
+entretien: () => svg('0 0 240 160', `
+  <rect width="240" height="160" rx="16" fill="${P.bll}"/>
+  <rect x="14" y="132" width="212" height="9" rx="4" fill="${P.ink}" opacity=".8"/>
+  ${bust(54,132,.9,{skin:SK[0],hair:HR[2],top:P.t,dir:1,hs:'long'})}
+  ${bust(188,132,.9,{skin:SK[3],hair:HR[0],top:P.b2,dir:-1})}
+  ${bubble(12,26,62,30,'#fff',P.b1,'r',1)}<text x="43" y="47" text-anchor="middle" font-size="18" font-weight="900" fill="${P.b1}" ${SVGF}>?</text>
+  ${bubble(84,14,98,44,P.cl,P.c2,'l',3)}
+  <rect x="178" y="10" width="52" height="22" rx="11" fill="#fff"/><circle cx="192" cy="21" r="5" fill="${P.c2}"/><text x="202" y="25" font-size="11" font-weight="900" fill="${P.ink}" ${SVGF}>REC</text>
+`, 'illus', 'Un entretien enregistré : questions ouvertes, réponses développées'),
+
+fraude: () => svg('0 0 240 160', `
+  <rect width="240" height="160" rx="16" fill="${P.bll}"/>
+  <path d="M120 14 l46 16 v38 c0 34 -20 54 -46 64 c-26 -10 -46 -30 -46 -64 v-38z" fill="${P.b1}"/>
+  <path d="M98 74 l16 16 l30 -34" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="14" y="62" width="44" height="32" rx="7" fill="#fff" stroke="${P.g}" stroke-width="1.5"/><circle cx="36" cy="78" r="9.5" fill="${P.b2}"/><circle cx="36" cy="78" r="4" fill="#fff"/><rect x="24" y="56" width="14" height="8" rx="2" fill="${P.b2}"/>
+  <path d="M196 52 l24 42 h-48z" fill="${P.gold}"/><rect x="194" y="66" width="4" height="14" rx="2" fill="${P.ink}"/><circle cx="196" cy="87" r="2.8" fill="${P.ink}"/>
+  <rect x="26" y="110" width="26" height="22" rx="5" fill="${P.c2}"/><path d="M31 110 v-5 a8 8 0 0 1 16 0 v5" stroke="${P.c2}" stroke-width="4" fill="none"/><circle cx="39" cy="121" r="3" fill="#fff"/>
+`, 'illus', 'Fraude, confidentialité et situations atypiques'),
+
+evaluer: () => svg('0 0 240 160', `
+  <rect width="240" height="160" rx="16" fill="${P.bll}"/>
+  ${['A1','A2','B1','B2','C1','C2'].map((l,i)=>{const h=24+i*17,x=22+i*29; const col=[P.b1,P.b2,P.t,P.t2,P.c,P.c2][i]; return `<rect x="${x}" y="${142-h}" width="24" height="${h}" rx="5" fill="${col}"/><text x="${x+12}" y="${142-h+15}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff" ${SVGF}>${l}</text>`;}).join('')}
+  <circle cx="64" cy="36" r="20" fill="#fff" stroke="${P.b1}" stroke-width="6"/><path d="M79 51 L96 68" stroke="${P.ink}" stroke-width="8" stroke-linecap="round"/>
+  <path d="M54 36 l7 7 l12 -14" stroke="${P.t2}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M206 14 l5 10 11 1.6 -8 7.8 1.9 11 -9.9 -5.2 -9.9 5.2 1.9 -11 -8 -7.8 11 -1.6z" fill="${P.gold}"/>
+`, 'illus', 'L’échelle des niveaux du CECRL'),
+bilan: () => svg('0 0 240 170', `
+  <circle cx="120" cy="86" r="78" fill="${P.bll}"/>
+  <rect x="58" y="26" width="124" height="102" rx="8" fill="#fff" stroke="${P.g}" stroke-width="1.5"/>
+  <rect x="58" y="26" width="124" height="8" rx="4" fill="${P.b1}"/>
+  <rect x="78" y="48" width="84" height="8" rx="3" fill="${P.b1}"/>
+  <rect x="72" y="64" width="96" height="5" rx="2.5" fill="${P.g}"/><rect x="82" y="75" width="76" height="5" rx="2.5" fill="${P.g}"/>
+  <rect x="72" y="92" width="44" height="4" rx="2" fill="${P.g}"/>
+  <path d="M146 112 l-8 34 l12 -8 l8 12 l4 -34z" fill="${P.c2}"/><path d="M162 112 l8 34 l-12 -8 l-8 12 l-4 -34z" fill="${P.c}"/>
+  <circle cx="154" cy="108" r="17" fill="${P.gold}"/><circle cx="154" cy="108" r="11" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M149 108 l4 4 l7 -8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <rect x="30" y="40" width="7" height="7" rx="1.5" fill="${P.t2}" transform="rotate(20 33 43)"/><rect x="198" y="34" width="8" height="5" rx="1.5" fill="${P.c}" transform="rotate(-25 202 36)"/>
+  <circle cx="206" cy="120" r="4" fill="${P.b2}"/><circle cx="36" cy="118" r="3.5" fill="${P.gold}"/><rect x="186" y="70" width="6" height="6" rx="1" fill="${P.gold}" transform="rotate(35 189 73)"/>
+`, 'illus', 'Attestation de parcours')
+};
+</script>
+<script>
+/* ================== CONTENU PÉDAGOGIQUE TCF ================== */
+const B = {
+  gold: (t) => `<div class="box gold"><div class="box-k">${ic('star',15)} Règle d'or</div>${t}</div>`,
+  red: (items) => `<div class="box red"><div class="box-k">${ic('alert',15)} Erreurs fréquentes</div><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`,
+  pro: (t) => `<div class="box pro"><div class="box-k">${ic('cap',15)} Pour aller plus loin</div>${t}</div>`,
+  teal: (k, t) => `<div class="box teal"><div class="box-k">${ic('bulb',15)} ${k}</div>${t}</div>`,
+  cecrl: (t) => `<div class="box cecrl"><div class="box-k">${ic('book',15)} Ce que dit le manuel</div>${t}</div>`,
+  meta: (d, m) => `<div class="meta"><span>${ic('clock',15)} ${d}</span><span>${ic('users',15)} ${m}</span></div>`,
+  hint: (t) => `<p class="hint">${ic('tap',15)} ${t}</p>`
+};
+const flip = (f, b) => `<button class="flip"><span class="front">${f}</span><span class="back">${b}</span></button>`;
+const pg = r => r ? ` <i>(Manuel, p. ${r})</i>` : '';
+
+/* ---- données des questions (v1) ---- */
+const DIAG = [
+ {mod:1,t:'mcq',q:`Un candidat répond « Oui. » à ta question. Que fais-tu ?`,o:[`Je passe à la question suivante pour garder le rythme.`,`Je le relance avec une question ouverte qui s’appuie sur ce qu’il vient de dire.`,`Je lui donne une réponse modèle pour l’aider.`,`J’abrège la tâche, car son niveau est manifestement faible.`],a:1,why:`Toute réponse trop courte (oui/non, une seule phrase) doit être relancée par une question ouverte, appuyée sur les propos du candidat, sans répondre à sa place.`,ref:26},
+ {mod:2,only:'TP',t:'mcq',q:`Quelle est la durée préconisée de la tâche 3 (TCF TP, QC, CA) ?`,o:[`2 minutes`,`3 minutes 30`,`4 minutes 30`,`5 minutes 30`],a:2,why:`TP/QC/CA : tâche 1 = 2 min, tâche 2 = 3 min 30 (+ 2 min de préparation), tâche 3 = 4 min 30.`,ref:25},
+ {mod:2,only:'IRN',t:'mcq',q:`Quelle est la durée préconisée de la tâche 3 (TCF IRN) ?`,o:[`2 minutes`,`3 minutes 30`,`4 minutes 30`,`5 minutes 30`],a:1,why:`IRN : 3 min / 3 min 30 / 3 min 30, sans temps de préparation (10 min au total).`,ref:25},
+ {mod:3,t:'mcq',q:`Un candidat se présente sans pièce d’identité valide avec photo. Que fais-tu ?`,o:[`Je le laisse passer s’il connaît par cœur son numéro de candidat.`,`Je le laisse passer et je note l’anomalie.`,`Il n’est pas autorisé à passer l’épreuve.`,`Je vérifie son identité à la fin de l’entretien.`],a:2,why:`Sans pièce d’identité valide avec photo (et sa convocation), le candidat n’est pas autorisé à passer l’examen : l’usurpation d’identité est la fraude la plus courante.`,ref:21},
+ {mod:3,t:'mcq',q:`À quel moment l’examinateur peut-il parler une autre langue que le français ?`,o:[`Jamais.`,`Pendant les réponses aux questions du candidat avant l’entretien (2-3 minutes).`,`En tâche 1, si le candidat est de niveau A1.`,`Pendant le temps de préparation de la tâche 2.`],a:1,why:`Les réponses aux questions du candidat avant le début de l’entretien, et uniquement à ce moment-là, peuvent être faites dans une autre langue.`,ref:23},
+ {mod:4,t:'mcq',q:`Une fois l’enregistrement démarré, quelle est la toute première chose à faire ?`,o:[`Poser la première question de la tâche 1.`,`Demander au candidat son prénom et son nom, et les répéter distinctement.`,`Annoncer la durée de l’épreuve.`,`Demander la pièce d’identité.`],a:1,why:`Nom et prénom, répétés de façon audible, permettent d’associer sans erreur l’entretien au candidat, même en cas d’étiquetage défaillant.`,ref:24},
+ {mod:5,t:'mcq',q:`Tu détectes un discours manifestement appris par cœur. Que fais-tu ?`,o:[`Je le laisse finir pour ne pas le gêner.`,`Je l’interromps poliment avec des questions en lien avec la tâche.`,`J’arrête l’entretien et j’annule l’épreuve.`,`Je lui attribue d’office le niveau C2.`],a:1,why:`En cas d’indicateurs évidents de récitation, l’examinateur interrompt poliment et pose des questions liées à la tâche (par exemple pour demander des précisions sur ses arguments).`,ref:10},
+ {mod:6,t:'mcq',q:`L’examinateur attribue…`,o:[`un niveau global à la fin de l’entretien.`,`un niveau par tâche, il n’y a pas de niveau global.`,`une note sur 20.`,`un niveau par critère (lexique, grammaire…).`],a:1,why:`L’examinateur attribue un niveau à chaque tâche, jamais à la production globale : le niveau global et la note finale sont calculés par TEO.`,ref:27},
+ {mod:6,t:'mcq',q:`Dans quel cas une 3e correction est-elle prévue ?`,o:[`Quand le candidat la demande.`,`Quand l’écart est de plus d’un niveau entre la correction du centre et celle de FEI.`,`Quand l’enregistrement dure plus de 12 minutes.`,`Systématiquement pour le TCF Canada.`],a:1,why:`Double correction systématique (centre + FEI, en double aveugle) ; une 3e correction a lieu si l’écart dépasse un niveau.`,ref:27}
+];
+
+const MODS = [
+{id:1,title:`Rôle et posture`,desc:`Ce qu’on fait, et surtout ce qu’on ne fait pas, face au candidat.`,items:[
+ {t:'mcq',q:`Bonne ou mauvaise pratique ?`,ctx:`Tu accueilles le candidat en le vouvoyant, avec amabilité, pour qu’il se sente à l’aise.`,o:[`Conforme`,`Non conforme`],a:0,why:`L’examinateur vouvoie le candidat et se montre courtois et accueillant : l’état émotionnel du candidat influence la qualité de sa production.`,ref:21},
+ {t:'mcq',q:`Bonne ou mauvaise pratique ?`,ctx:`Le candidat marque une pause de 3 secondes. Tu le relances aussitôt pour éviter tout silence.`,o:[`Conforme`,`Non conforme`],a:1,why:`Il ne faut pas relancer systématiquement dès que le candidat hésite, ni éliminer les silences à tout prix : leur fréquence est un très bon indicateur de performance. L’aide devient un devoir au-delà de 10 secondes.`,ref:27},
+ {t:'mcq',q:`Bonne ou mauvaise pratique ?`,ctx:`Après une bonne réponse, tu dis : « Très bien, c’est un excellent niveau ! »`,o:[`Conforme`,`Non conforme`],a:1,why:`L’examinateur ne donne aucune indication sur la performance, ni verbalement, ni par gestes ou mimiques. Il remercie, encourage et manifeste de l’intérêt sans évaluer à voix haute.`,ref:26},
+ {t:'mcq',q:`Bonne ou mauvaise pratique ?`,ctx:`Un candidat est un ancien élève de ton cours. Tu es objectif : tu l’évalues quand même.`,o:[`Conforme`,`Non conforme`],a:1,why:`Pour des raisons d’objectivité et de fiabilité, un examinateur ne doit en aucun cas évaluer un candidat qu’il connaît.`,ref:3},
+ {t:'mcq',q:`Bonne ou mauvaise pratique ?`,ctx:`Le candidat fait une erreur. Tu reformules sa phrase correctement pour l’aider.`,o:[`Conforme`,`Non conforme`],a:1,why:`Les reformulations de l’examinateur ne doivent en aucun cas être des corrections de ce que dit le candidat.`,ref:26},
+ {t:'mcq',q:`Bonne ou mauvaise pratique ?`,ctx:`D’un candidat à l’autre, tu changes les thématiques de tes questions pour chaque niveau.`,o:[`Conforme`,`Non conforme`],a:0,why:`Varier les questions limite les risques de fraude et permet de couvrir un large contenu. Les mêmes questions ne doivent pas servir pour tous les candidats.`,ref:24}
+]},
+{id:2,title:`Durées et structure`,desc:`Les durées, les temps de parole, le rythme de l’entretien.`,items:[
+ {only:'TP',t:'match',q:`Associe chaque élément à sa durée (TCF TP, QC, CA).`,rows:[[`Tâche 1 : entretien individuel`,`2 min`],[`Tâche 2 : exercice en interaction (hors préparation)`,`3 min 30`],[`Tâche 3 : expression d’un point de vue`,`4 min 30`],[`Durée totale annoncée au candidat (préparation comprise)`,`12 min`]],ch:[`2 min`,`3 min`,`3 min 30`,`4 min 30`,`10 min`,`12 min`],why:`TP/QC/CA : 2 min + 3 min 30 (+ 2 min de préparation) + 4 min 30 = 12 minutes, dont 10 de production et d’interaction.`,ref:8},
+ {only:'IRN',t:'match',q:`Associe chaque élément à sa durée (TCF IRN).`,rows:[[`Tâche 1 : entretien individuel`,`3 min`],[`Tâche 2 : exercice en interaction`,`3 min 30`],[`Tâche 3 : échange sur ses goûts et opinions`,`3 min 30`],[`Durée totale annoncée au candidat`,`10 min`]],ch:[`2 min`,`3 min`,`3 min 30`,`4 min 30`,`10 min`,`12 min`],why:`IRN : 3 min + 3 min 30 + 3 min 30 = 10 minutes, sans aucun temps de préparation.`,ref:11},
+ {only:'TP',t:'mcq',q:`Pendant les 2 minutes de préparation de la tâche 2, que fait l’examinateur ?`,o:[`Il laisse le candidat seul et sort de la salle.`,`Il évalue la tâche 1 et commence à remplir la grille.`,`Il prépare ses réponses à voix haute.`,`Il arrête l’enregistrement.`],a:1,why:`Pendant la préparation, l’examinateur évalue la performance de la tâche 1 et commence à remplir la grille. L’enregistrement, lui, ne doit jamais être interrompu.`,ref:9},
+ {only:'IRN',t:'mcq',q:`En tâche 2 (IRN), après avoir lu la consigne à voix haute, l’examinateur…`,o:[`accorde 2 minutes de préparation.`,`remet le sujet à l’écrit (Document pour le candidat) et s’assure que le candidat a compris.`,`laisse le candidat lire seul, sans rien dire.`,`passe directement à la tâche 3.`],a:1,why:`L’examinateur lit la consigne et le sujet tels qu’ils figurent sur la feuille, remet le document au candidat et vérifie la compréhension. Le candidat n’est pas obligé de parler en premier.`,ref:12},
+ {t:'mcq',q:`En tâche 2, quelle est la durée raisonnable d’une réponse de l’examinateur ?`,o:[`Quelques secondes, sans plus.`,`Un ou deux énoncés, soit 20 à 30 secondes au maximum.`,`Environ une minute pour bien détailler.`,`Aussi longue que nécessaire.`],a:1,why:`Un énoncé ou deux, pas plus de 20 à 30 secondes par réponse.`,ref:10},
+ {t:'mcq',q:`En tâche 2, quelle part de la prise de parole l’examinateur ne doit-il pas dépasser ?`,o:[`La moitié`,`Un tiers`,`Un quart`,`Aucune limite`],a:1,why:`L’examinateur ne doit pas occuper plus d’un tiers de la prise de parole : c’est le candidat qui est évalué sur sa capacité à interagir.`,ref:10},
+ {only:'TP',t:'mcq',q:`En tâche 3 (TP, QC, CA), l’examinateur intervient…`,o:[`toutes les 30 secondes pour relancer.`,`seulement pour obtenir des précisions, ou si le candidat peine à trouver ses idées ou se tait subitement.`,`pour donner son propre avis.`,`pour corriger les erreurs de langue.`],a:1,why:`L’examinateur écoute. Dès le niveau B2, le candidat doit être capable de surmonter seul ses difficultés.`,ref:10},
+ {only:'IRN',t:'mcq',q:`En tâche 3 (IRN), quelle est la durée maximale d’une intervention continue de l’examinateur ?`,o:[`10 secondes`,`20 secondes`,`45 secondes`,`1 minute`],a:1,why:`L’examinateur ne monopolise pas le temps de parole et n’intervient pas plus de 20 secondes en continu.`,ref:13},
+ {t:'mcq',q:`Un entretien est nettement plus court que prévu. Quel est le risque principal ?`,o:[`Aucun, la qualité prime sur la durée.`,`Le rythme a été accéléré (tension pour le candidat) ou la matière linguistique est insuffisante pour l’évaluer.`,`Le candidat sera avantagé.`,`L’enregistrement sera rejeté.`],a:1,why:`Trop court : rythme accéléré ou matière insuffisante. Trop long : fatigue du candidat. D’où l’importance de respecter la durée, gage d’équité entre les candidats.`,ref:24},
+ {t:'mcq',q:`Le temps imparti à la tâche est atteint, mais le candidat est en pleine phrase. Que fais-tu ?`,o:[`Je l’interromps immédiatement pour respecter strictement la durée.`,`Je le laisse conclure et je gère la transition sans l’interrompre brutalement.`,`Je rallonge la tâche de 5 minutes.`,`Je saute la tâche suivante.`],a:1,why:`Les durées peuvent être adaptées : le candidat ne doit pas être interrompu brutalement pour respecter à la lettre le temps imparti.`,ref:25}
+]},
+{id:3,title:`Avant et accueil`,desc:`Matériel, accueil, identité, explication du déroulement.`,items:[
+ {t:'order',q:`Remets dans l’ordre les étapes du jour de la passation.`,steps:[`Installer le matériel (micro à égale distance, tissu épais)`,`Faire un test d’enregistrement et l’écouter au casque`,`Accueillir le candidat, contrôler identité et convocation, faire signer l’émargement`,`Expliquer le déroulement de l’épreuve`,`Répondre aux questions du candidat (2-3 minutes au plus)`,`Démarrer l’enregistrement : prénom et nom du candidat`],why:`Le test d’enregistrement se fait avant l’arrivée du premier candidat. Une fois l’enregistrement démarré, il ne peut plus être interrompu.`,ref:36},
+ {t:'mcq',q:`Quand faire le test d’enregistrement ?`,o:[`Pendant la tâche 1 du premier candidat.`,`Avant l’arrivée du premier candidat, depuis les deux places, avec écoute au casque.`,`Après la session, sur les fichiers.`,`Seulement si le matériel est nouveau.`],a:1,why:`Le test, depuis la place de l’examinateur puis celle du candidat, est écouté au casque pour repérer les nuisances (bruits extérieurs, climatisation, table bancale…).`,ref:20},
+ {t:'mcq',q:`Où placer le micro ou l’enregistreur ?`,o:[`Près du candidat uniquement.`,`Près de toi uniquement.`,`Près et à égale distance de l’examinateur et du candidat, sur un tissu épais.`,`À l’écart, pour éviter les bruits.`],a:2,why:`Le micro doit enregistrer à égal volume les deux voix. Le tissu épais absorbe les sons répercutés par la table.`,ref:20},
+ {t:'mcq',q:`L’identité de ce candidat a déjà été vérifiée ce matin aux épreuves collectives. Que fais-tu ?`,o:[`Je ne revérifie pas, c’est déjà fait.`,`Je revérifie consciencieusement : pièce d’identité, convocation, signature.`,`Je vérifie seulement le nom.`,`Je demande au candidat de confirmer son identité à l’oral.`],a:1,why:`La vérification des identités est un moment important, à effectuer avec rigueur même si les épreuves obligatoires se sont déroulées peu de temps avant.`,ref:21},
+ {t:'mcq',q:`Quelle information n’as-tu PAS à donner au candidat avant l’enregistrement ?`,o:[`L’entretien est enregistré pour une 2e correction à FEI.`,`La durée de l’épreuve et ses 3 tâches.`,`Son niveau estimé après les premières questions.`,`Il peut te faire répéter ou clarifier un mot ou une question.`],a:2,why:`L’examinateur ne donne aucune indication sur la performance. Il informe aussi que le candidat pourra être interrompu pour des questions de gestion du temps.`,ref:23},
+ {t:'mcq',q:`En tâche 1, le candidat te demande en arabe ce que signifie « loisirs ». Que fais-tu ?`,o:[`Je réponds en arabe pour l’aider.`,`Je reste en français : je reformule avec des mots plus simples, éventuellement avec des gestes.`,`Je passe à une autre question sans répondre.`,`Je note que son niveau est A1 non atteint.`],a:1,why:`Pendant l’entretien, l’examinateur utilise uniquement le français et adapte son débit, son lexique et ses structures au niveau du candidat. Une autre langue n’est permise que dans les questions préalables.`,ref:26}
+]},
+{id:4,title:`Conduire l’entretien`,desc:`Questions, relances, silences : repère les bons réflexes.`,items:[
+ {t:'mcq',q:`Le candidat vient de dire : « J’habite à Rabat. » Quelle relance est la plus adaptée ?`,o:[`« Vous habitez dans un appartement ? »`,`« Pouvez-vous me parler de votre quartier et de ce que vous aimez dans votre vie à Rabat ? »`,`« Vous êtes marocain, n’est-ce pas ? »`,`« Vous aimez Rabat, oui ou non ? »`],a:1,why:`Les relances doivent être ouvertes, s’appuyer sur ce que vient de dire le candidat et permettre un propos développé, pas une réponse par oui ou par non.`,ref:26},
+ {t:'mcq',q:`Le candidat commence : « Je… je veux… la… » puis se tait 12 secondes. Que fais-tu ?`,o:[`J’attends encore, sans rien dire.`,`Je finis sa phrase à sa place.`,`Je l’aide en reformulant ou en posant une question plus simple et ouverte.`,`Je passe à la tâche suivante immédiatement.`],a:2,why:`Au-delà de 10 secondes de silence, l’examinateur doit aider le candidat, surtout s’il est de faible niveau, sans jamais répondre à sa place.`,ref:26},
+ {t:'mcq',q:`Le candidat dit : « J’ai acheté des pomme de terre. » Tu réponds : « On dit des pommes de terre. Et ensuite ? » Quel est le problème ?`,o:[`Aucun, c’est bienveillant.`,`Tu corriges le candidat : les reformulations ne doivent jamais être des corrections.`,`Ta question est trop ouverte.`,`Tu n’as pas assez parlé.`],a:1,why:`Corriger interrompt le candidat, le déstabilise et fausse l’échantillon de langue à évaluer.`,ref:26},
+ {t:'mcq',q:`Tu termines la tâche 1 et tu enchaînes avec la tâche 2 sans rien dire de spécial. Qu’aurais-tu dû faire ?`,o:[`Rien : le correcteur de FEI le devine.`,`Annoncer distinctement le changement de tâche.`,`Arrêter puis relancer l’enregistrement.`,`Remercier et sortir de la salle.`],a:1,why:`Les correcteurs de FEI n’ont pas la feuille de questions : l’annonce du changement de tâche leur sert de repère. L’enregistrement, lui, ne s’interrompt jamais.`,ref:24},
+ {only:'TP',t:'mcq',q:`Tâche 2 : le candidat pose seulement 2 questions puis s’arrête. Que fais-tu ?`,o:[`Je pose moi-même des questions pour remplir le temps.`,`Je le relance pour lui permettre de poser davantage de questions et je le laisse diriger l’échange.`,`J’arrête la tâche.`,`Je réponds longuement pendant 2 minutes.`],a:1,why:`Le candidat est évalué sur sa capacité à formuler des questions (au moins 5 sollicitations) et à interagir. L’examinateur participe brièvement et laisse le candidat conduire.`,ref:26},
+ {only:'IRN',t:'mcq',q:`Tâche 2 (IRN) : le candidat hésite entre deux options sur le document et se tait. Que fais-tu ?`,o:[`Je choisis à sa place.`,`Je l’aide à exprimer ses choix et préférences, et je réponds brièvement à ses demandes d’information.`,`Je passe directement à la tâche 3.`,`Je lui explique les images en détail.`],a:1,why:`Le candidat n’est pas obligé de conduire la conversation : l’examinateur l’aide à exprimer ses besoins, ses choix et ses préférences, avec un rôle simple qui n’exige pas un jeu d’acteur important.`,ref:12},
+ {t:'mcq',q:`Tu dis : « Où habitez-vous ? Avec qui ? Depuis quand ? Et vous aimez votre quartier ? » Quelle erreur as-tu commise ?`,o:[`Les questions sont trop ouvertes.`,`Tu as enchaîné plusieurs questions sans attendre les réponses, ce qui crée de la tension.`,`Tu as vouvoyé le candidat.`,`Tu as posé des questions sur le logement.`],a:1,why:`On n’enchaîne pas plusieurs questions sans laisser le candidat répondre : cela le place dans une situation de tension défavorable à l’évaluation.`,ref:26}
+]},
+{id:5,title:`Fraude et situations atypiques`,desc:`Récitation, blocage, panne, photo, confidentialité.`,items:[
+ {t:'mcq',q:`En tâche 3, le candidat déroule un texte sans lien clair avec ta question. Quelle réaction est conforme ?`,o:[`Je le laisse aller au bout, c’est son droit.`,`Je l’interromps poliment et je pose des questions liées à l’expression de son point de vue (précisions sur ses arguments).`,`Je lui dis que je soupçonne une fraude.`,`J’arrête l’enregistrement.`],a:1,why:`Face à des indicateurs évidents de récitation, l’examinateur interrompt poliment et vérifie la capacité du candidat à produire un discours spontané.`,ref:10},
+ {t:'mcq',q:`Le candidat reste bloqué sur une question malgré tes reformulations et tes relances. Que fais-tu ?`,o:[`J’insiste jusqu’à obtenir une réponse.`,`Je passe à la tâche suivante : aucune tâche ne doit être omise et on évite le silence pesant.`,`Je termine l’entretien.`,`Je lui donne la réponse.`],a:1,why:`Les trois tâches sont obligatoires, quel que soit le niveau supposé. Le temps de la tâche peut être réduit pour ne pas laisser s’installer un silence pesant.`,ref:24},
+ {t:'mcq',q:`À la fin de l’entretien, tu vérifies l’enregistrement en présence du candidat : il est inaudible. Que fais-tu ?`,o:[`Je note l’anomalie et je continue.`,`Je contacte mon responsable pour organiser une nouvelle passation.`,`Je refais l’entretien avec un autre candidat.`,`J’évalue de mémoire sans enregistrement.`],a:1,why:`L’enregistrement est indispensable à la 2e correction par FEI : s’il est défectueux, une nouvelle passation est organisée.`,ref:27},
+ {t:'mcq',q:`Un observateur est présent dans la salle pendant un entretien. Quelle règle s’applique ?`,o:[`Il peut intervenir pour aider le candidat.`,`Exceptionnellement toléré, il est rigoureusement tenu au silence : aucune remarque, aucun commentaire, aucun signe d’impatience.`,`Il remplit la grille à ta place.`,`Il est toujours interdit.`],a:1,why:`Le candidat et l’examinateur doivent se trouver seuls dans la salle ; un observateur n’est toléré qu’exceptionnellement.`,ref:24},
+ {t:'mcq',q:`Session TCF CA ou IRN : tu dois photographier les candidats. Quelle pratique est conforme ?`,o:[`Utiliser ton smartphone personnel, c’est plus rapide.`,`Utiliser l’appareil du centre dédié à cet usage ; les photos seront effacées des supports du centre à la réception des attestations.`,`Garder les photos pour tes archives.`,`Les envoyer par messagerie au responsable.`],a:1,why:`Jamais de smartphone ou tablette personnel : FEI le déconseille fortement (RGPD). Le centre fournit un appareil dédié et supprime les photos après la délivrance des attestations.`,ref:21},
+ {t:'mcq',q:`Après la session, tu voudrais garder les sujets pour t’entraîner. Est-ce possible ?`,o:[`Oui, pour un usage strictement personnel.`,`Non : l’intégralité du matériel de session doit être rendue, et la reproduction des sujets ou audios est passible de poursuites.`,`Oui, si tu les photographies.`,`Oui, après 6 mois.`],a:1,why:`Sujets, grilles, enregistrements, brouillons, mémento et manuel sont rendus au responsable de session. Le non-respect de la confidentialité relève du délit de contrefaçon.`,ref:19}
+]},
+{id:6,title:`Évaluer`,desc:`Règles d’évaluation, puis entraînement sur des extraits.`,items:[
+ {t:'mcq',q:`La tâche 1 a été très faible. La tâche 3 est excellente. Comment évalues-tu la tâche 3 ?`,o:[`Je la tire vers le bas pour rester cohérent.`,`Je l’évalue indépendamment, quelle que soit la performance sur les autres tâches.`,`Je fais la moyenne des trois tâches.`,`Je ne l’évalue qu’après avoir écouté l’enregistrement.`],a:1,why:`Chaque tâche est évaluée de manière indépendante, sans attendre la fin de l’épreuve, quelle que soit la performance sur les autres tâches.`,ref:25},
+ {t:'mcq',q:`Combien de valeurs comporte l’échelle utilisée pour chaque tâche ?`,o:[`5`,`6`,`7`,`8`],a:2,why:`Sept valeurs : « A1 non atteint », A1, A2, B1, B2, C1, C2.`,ref:28},
+ {t:'mcq',q:`Les correcteurs de FEI connaissent-ils le niveau que tu as attribué ?`,o:[`Oui, pour vérifier ta cohérence.`,`Non : la correction est en double aveugle.`,`Oui, mais seulement pour la tâche 3.`,`Oui, s’il y a un doute.`],a:1,why:`Les corrections locales et celles de FEI sont totalement indépendantes ; une 3e correction a lieu en cas d’écart de plus d’un niveau.`,ref:4},
+ {t:'mcq',q:`Où vérifier les critères (lexique, morphosyntaxe, fluidité, interaction, structuration) par niveau ?`,o:[`Dans les descripteurs du CECRL (Annexe 4 du manuel).`,`À l’intuition.`,`Dans le sujet de la tâche.`,`Dans la grille du candidat précédent.`],a:0,why:`La grille renvoie aux descripteurs du CECRL : lexique, morphosyntaxe, fluidité/aisance/prononciation, interaction, structuration du discours.`,ref:41},
+ {t:'level',ctx:`Tâche 1 · extrait écrit (inventé)`,text:`« Je m’appelle Karim. J’habite… [pause] Casablanca. J’ai… vingt-deux ans. Je… étudiant. [pause] J’aime… football. »`,a:'A1',why:`Énoncés très courts, mots isolés, nombreuses pauses : répertoire mémorisé et très limité (Annexe 4, lexique et fluidité A1).`,ref:41},
+ {t:'level',ctx:`Tâche 1 · extrait écrit (inventé)`,text:`« Je m’appelle Salma, j’ai vingt-cinq ans. J’habite à Salé avec ma famille. Le week-end, je vais chez ma grand-mère et on prépare le déjeuner. Hier, j’ai regardé un film avec mon sœur. J’aime pas le froid. »`,a:'A2',why:`Courtes séries de phrases simples reliées par « et », structures élémentaires utilisées avec des erreurs systématiques (« mon sœur », « j’aime pas »), échange d’informations simple et direct.`,ref:41},
+ {t:'level',ctx:`Tâche 3 · sujet : « Faut-il interdire le téléphone à l’école ? » · extrait inventé`,text:`« Moi, je pense que c’est une bonne idée parce que les élèves ne sont pas attentifs en classe. Par exemple, mon frère regarde toujours son téléphone, même quand il fait ses devoirs. Mais d’un autre côté, le téléphone peut être utile pour chercher un mot ou une information. Donc, je suis d’accord, mais pas complètement… [pause] comment dire… pas tout le temps. »`,a:'B1',why:`Opinion simple, justification et exemple personnel, articulateurs fréquents (« parce que », « mais », « donc »), hésitations dans la production libre : discours simple et cohérent, sans nuances élaborées.`,ref:42},
+ {t:'level',ctx:`Tâche 3 · sujet : « Faut-il interdire le téléphone à l’école ? » · extrait inventé`,text:`« À mon sens, interdire purement et simplement le téléphone serait une réponse trop radicale. Certes, il distrait les élèves ; en revanche, il devient un outil pédagogique précieux dès lors qu’il est encadré par l’enseignant. Prenons un cours de sciences : les élèves peuvent mesurer, filmer, chercher… comment dire… des informations en direct. Je dirais donc qu’il faut plutôt leur apprendre à s’en servir. »`,a:'B2',why:`Argumentation structurée avec concession, exemple pertinent et conclusion ; bonne gamme lexicale avec de petites lacunes (« comment dire »). La nuance existe mais reste moins différenciée qu’au niveau C1.`,ref:42},
+ {t:'level',ctx:`Tâche 3 · sujet : « Faut-il interdire le téléphone à l’école ? » · extrait inventé`,text:`« La question me paraît mal posée : ce n’est pas tant le téléphone qui pose problème que l’usage que nous en faisons, et que nous apprenons, ou non, aux jeunes à en faire. Cela dit, je concède que, dans certaines classes, l’interdiction pourrait être un garde-fou provisoire, le temps de construire des règles partagées ; mais en faire une solution durable reviendrait à déplacer le problème plutôt qu’à le résoudre. »`,a:'C1',why:`Aisance spontanée, reformulation de la question, concession et anticipation de l’objection, intégration d’arguments secondaires, conclusion appropriée : structuration et nuance de niveau C1.`,ref:43}
+]}
+];
+
+const LEVELS=['A1','A2','B1','B2','C1','C2'];
+const MEMO={
+ common:[`Vouvoie le candidat, accueille-le avec bienveillance, vérifie identité et convocation.`,`Démarre l’enregistrement en demandant prénom et nom, répétés distinctement. Ne l’interromps plus.`,`Propose les 3 tâches, dans l’ordre, sans en omettre aucune. Annonce chaque changement de tâche.`,`Parle le moins possible. Relances ouvertes, appuyées sur ce que dit le candidat, jamais de correction.`,`Silence de plus de 10 secondes : aide le candidat. Pas de relance systématique à la moindre hésitation.`,`Aucune indication sur la performance, ni verbale ni gestuelle.`,`Discours récité : interromps poliment avec des questions liées à la tâche.`,`Un niveau par tâche (7 valeurs), jamais de niveau global. Évalue chaque tâche de façon indépendante.`,`À la fin : remercie, vérifie l’enregistrement avec le candidat, rends tout le matériel.`],
+ TP:[`12 min : tâche 1 = 2 min, tâche 2 = 3 min 30 (+ 2 min de préparation), tâche 3 = 4 min 30.`,`Tâche 2 : le candidat sollicite au moins 5 fois ; tes réponses font 20 à 30 s, un tiers de la parole au maximum ; récupère ses notes.`],
+ IRN:[`10 min, sans préparation : tâche 1 = 3 min, tâche 2 = 3 min 30, tâche 3 = 3 min 30.`,`Tâche 2 : lis la consigne, remets le document au candidat ; tes réponses font 20 à 30 s.`,`Tâche 3 : jamais plus de 20 secondes d’intervention continue.`]
+};
+
+
+
+/* ---- pages d'apport, par module ---- */
+const LEARN = {
+d: [
+ { title: 'Huit questions pour faire le point', illus: 'diag', html: `
+   <p class="lead">Tu es déjà examinateur ou examinatrice TCF. Ce parcours ne reprend pas ta formation : il <b>actualise</b> tes réflexes à partir du <i>Manuel de l’examinateur</i> (FEI, version Q, décembre 2025).</p>
+   ${B.teal('Comment ça marche', `<p>Huit questions éclair pour repérer ce que tu maîtrises déjà, puis six modules courts : des apports, des mises en situation et des extraits à évaluer. Chaque réponse est corrigée tout de suite, avec la page du manuel à relire.</p>`)}
+   ${B.hint('Réponds d’instinct : ce diagnostic compte dans ton bilan, mais il sert surtout à te situer.')}` }
+],
+1: [
+ { title: 'Un examinateur qui parle peu et écoute beaucoup', illus: 'role', html: `
+   <p class="lead">Au TCF, c’est le <b>candidat</b> qui est évalué, pas l’échange. Ton rôle : créer les conditions pour qu’il produise de la langue, puis te faire oublier.</p>
+   ${B.hint('Touche chaque carte pour découvrir la posture attendue.')}
+   <div class="flipgrid three">
+     ${flip('Accueillant', 'Tu vouvoies le candidat, tu es courtois et bienveillant : son état émotionnel influence la qualité de sa production.')}
+     ${flip('Neutre', 'Aucune indication sur la performance, ni par la parole, ni par les gestes ou les mimiques.')}
+     ${flip('Objectif', 'Tu n’évalues jamais un candidat que tu connais : c’est une question de fiabilité.')}
+     ${flip('Discret', 'Tu parles le moins possible. Tes relances sont ouvertes et s’appuient sur ce que vient de dire le candidat.')}
+     ${flip('Patient', 'Les silences sont un bon indicateur de performance : tu ne les supprimes pas à tout prix.')}
+     ${flip('Varié', 'Tu varies tes questions d’un candidat à l’autre : cela limite les risques de fraude.')}
+   </div>
+   ${B.gold('<p>Tu encourages, tu remercies, tu montres de l’intérêt… mais tu <b>n’évalues jamais à voix haute</b> et tu <b>ne corriges jamais</b> le candidat.</p>')}
+   ${B.red(['Dire « très bien » ou « excellent » après une réponse', 'Reformuler la phrase du candidat pour la corriger', 'Relancer dès la moindre pause de quelques secondes', 'Poser les mêmes questions à tous les candidats'])}` }
+],
+2: [
+ { title: 'Les durées, côté TP / QC / CA', only: 'TP', illus: 'durees', html: `
+   <p class="lead">L’entretien dure <b>12 minutes</b> au total, <b>préparation comprise</b>. Il est enregistré et comporte toujours trois tâches, dans l’ordre.</p>
+   <div class="qtable">
+     <div class="qrow"><span class="tag ok">Tâche 1</span><b>Entretien individuel</b><span>2 minutes</span></div>
+     <div class="qrow"><span class="tag ok">Tâche 2</span><b>Exercice en interaction</b><span>3 min 30, après 2 min de préparation</span></div>
+     <div class="qrow"><span class="tag ok">Tâche 3</span><b>Expression d’un point de vue</b><span>4 min 30</span></div>
+   </div>
+   ${B.teal('Pendant la préparation de la tâche 2', `<p>Ne reste pas inactif : tu <b>évalues la tâche 1</b> et tu commences à remplir ta grille.</p>`)}
+   <h3>Tâche 2 : trois chiffres à retenir</h3>
+   <div class="flipgrid three">
+     ${flip('5', 'Le candidat doit solliciter l’examinateur au moins <b>5 fois</b>.')}
+     ${flip('20 à 30 s', 'Une réponse de l’examinateur : un ou deux énoncés, pas plus.')}
+     ${flip('⅓', 'L’examinateur n’occupe jamais plus <b>d’un tiers</b> de la prise de parole.')}
+   </div>
+   ${B.hint('Touche chaque carte pour voir ce qu’elle signifie.')}` },
+ { title: 'Les durées, côté IRN', only: 'IRN', illus: 'durees', html: `
+   <p class="lead">L’entretien dure <b>10 minutes</b>, <b>sans temps de préparation</b>. Il est enregistré et comporte toujours trois tâches, dans l’ordre.</p>
+   <div class="qtable">
+     <div class="qrow"><span class="tag ok">Tâche 1</span><b>Entretien individuel</b><span>3 minutes</span></div>
+     <div class="qrow"><span class="tag ok">Tâche 2</span><b>Exercice en interaction</b><span>3 min 30, sur un document remis au candidat</span></div>
+     <div class="qrow"><span class="tag ok">Tâche 3</span><b>Échange sur ses goûts et opinions</b><span>3 min 30</span></div>
+   </div>
+   ${B.teal('Tâche 2 : le document', `<p>Tu lis la consigne et le sujet tels qu’ils figurent sur la feuille, tu remets le <b>document pour le candidat</b> et tu t’assures qu’il a compris.</p>`)}
+   <div class="flipgrid three">
+     ${flip('20 à 30 s', 'Une réponse de l’examinateur en tâche 2 : un ou deux énoncés.')}
+     ${flip('20 s', 'En tâche 3, jamais plus de <b>20 secondes</b> d’intervention continue.')}
+     ${flip('0 min', 'Aucune préparation en IRN : le candidat enchaîne.')}
+   </div>
+   ${B.hint('Touche chaque carte pour voir ce qu’elle signifie.')}` },
+ { title: 'Adapter la durée sans brusquer', illus: 'durees', html: `
+   <p class="lead">Les durées sont <b>préconisées</b> : elles peuvent être adaptées, mais l’entretien doit rester équilibré.</p>
+   ${B.red(['Un entretien nettement trop court : rythme accéléré, tension, ou matière linguistique insuffisante pour évaluer', 'Un entretien trop long : fatigue du candidat', 'Interrompre brutalement un candidat en pleine phrase parce que le temps est écoulé'])}
+   ${B.gold('<p>Quand le temps est atteint, tu laisses le candidat conclure et tu gères la <b>transition</b> vers la tâche suivante.</p>')}` }
+],
+3: [
+ { title: 'Avant l’arrivée du candidat', illus: 'avant', html: `
+   <p class="lead">Un entretien raté se joue souvent <b>avant</b> qu’il commence : matériel mal placé, son inaudible, identité non vérifiée.</p>
+   <h3>Le matériel</h3>
+   <div class="flipgrid three">
+     ${flip('Le micro', 'Placé <b>près et à égale distance</b> de l’examinateur et du candidat, sur un tissu épais qui absorbe les sons de la table.')}
+     ${flip('Le test', 'Avant le premier candidat, depuis <b>les deux places</b>, avec écoute <b>au casque</b> pour repérer les nuisances.')}
+     ${flip('La photo', 'En CA et IRN, uniquement avec l’appareil du centre dédié à cet usage, jamais un smartphone personnel.')}
+   </div>
+   ${B.hint('Touche chaque carte pour la retourner.')}
+   ${B.gold('<p>Sans pièce d’identité valide avec photo (et convocation), le candidat <b>ne passe pas l’épreuve</b>. Même s’il a déjà été contrôlé le matin.</p>')}` },
+ { title: 'Accueillir et expliquer le déroulement', illus: 'avant', html: `
+   <p class="lead">Les deux ou trois minutes qui précèdent l’enregistrement rassurent le candidat, sans rien donner de ce qu’il va évaluer.</p>
+   <ol class="steps3">
+     <li>Contrôler l’identité, la convocation, faire signer l’émargement.</li>
+     <li>Expliquer le déroulement : <b>trois tâches</b>, la durée de l’épreuve, l’enregistrement pour une <b>deuxième correction à FEI</b>.</li>
+     <li>Préciser que le candidat peut te faire <b>répéter ou clarifier</b> un mot ou une question.</li>
+     <li>Répondre à ses questions : c’est le <b>seul moment</b> où tu peux utiliser une autre langue que le français.</li>
+   </ol>
+   ${B.red(['Donner une idée du niveau estimé du candidat', 'Parler une autre langue pendant l’entretien', 'Laisser le candidat se débrouiller avec un micro mal placé'])}` }
+],
+4: [
+ { title: 'Démarrer et rythmer l’entretien', illus: 'entretien', html: `
+   <p class="lead">Une fois l’enregistrement lancé, il ne s’interrompt plus. Chaque geste doit aider le correcteur de FEI, qui n’a <b>pas ta feuille de questions</b>.</p>
+   <ol class="steps3">
+     <li><b>Première chose</b> : demander prénom et nom du candidat, puis les <b>répéter distinctement</b>.</li>
+     <li><b>À chaque changement</b> de tâche : l’<b>annoncer</b> à voix claire.</li>
+     <li><b>Toujours</b> proposer les trois tâches, dans l’ordre, quel que soit le niveau supposé.</li>
+   </ol>
+   ${B.gold('<p>Un seul objectif : que le candidat parle. Pose <b>une question à la fois</b>, laisse-lui le temps de répondre.</p>')}` },
+ { title: 'Relancer, aider, se taire', illus: 'role', html: `
+   <p class="lead">Le bon réflexe dépend de ce que le candidat vient de faire.</p>
+   <div class="qtable">
+     <div class="qrow"><span class="tag ok">Réponse courte</span><b>Relance ouverte</b><span>« Pouvez-vous m’en dire plus sur… ? », en t’appuyant sur ses mots.</span></div>
+     <div class="qrow"><span class="tag ok">Silence > 10 s</span><b>Tu aides</b><span>Reformulation ou question plus simple et ouverte.</span></div>
+     <div class="qrow"><span class="tag ko">Erreur de langue</span><b>Tu ne corriges pas</b><span>Aucune reformulation qui sert de correction.</span></div>
+     <div class="qrow"><span class="tag ko">Pause de 3 s</span><b>Tu attends</b><span>Les silences brefs sont un indicateur de performance.</span></div>
+   </div>
+   ${B.hint('Ce tableau te servira pour les mises en situation qui suivent.')}` }
+],
+5: [
+ { title: 'Quand la situation sort du cadre', illus: 'fraude', html: `
+   <p class="lead">Récitation, blocage, panne, observateur : quelques situations reviennent. Dans chaque cas, la règle est la même : <b>garder la main sans accuser</b>.</p>
+   ${B.hint('Touche chaque carte pour voir la réaction attendue.')}
+   <div class="flipgrid three">
+     ${flip('Texte appris par cœur', 'Interromps poliment et pose des questions liées à la tâche (précisions sur ses arguments). Sans accuser de fraude.')}
+     ${flip('Candidat bloqué', 'Passe à la tâche suivante : aucune tâche n’est omise et on évite le silence pesant.')}
+     ${flip('Enregistrement défectueux', 'Vérifie à la fin avec le candidat. Si c’est inaudible, contacte ton responsable : nouvelle passation.')}
+     ${flip('Observateur', 'Toléré exceptionnellement, tenu au silence total : aucune remarque, aucun signe d’impatience.')}
+     ${flip('Photos', 'Appareil du centre uniquement. Jamais de smartphone personnel.')}
+     ${flip('Matériel de session', 'Tout est rendu : sujets, grilles, brouillons, mémento. La reproduction est passible de poursuites.')}
+   </div>` },
+ { title: 'La confidentialité', illus: 'fraude', html: `
+   <p class="lead">Les sujets et les audios sont <b>confidentiels</b>. C’est la condition de l’équité entre tous les candidats.</p>
+   ${B.gold('<p>Après la session, <b>tu rends l’intégralité du matériel</b> : sujets, grilles, enregistrements, brouillons, mémento, manuel. Tu ne gardes rien, pas même en photo.</p>')}
+   ${B.red(['Photographier les sujets pour t’entraîner', 'Conserver les photos des candidats après la réception des attestations', 'Partager un sujet avec un collègue ou un candidat'])}` }
+],
+6: [
+ { title: 'Les règles d’évaluation', illus: 'evaluer', html: `
+   <p class="lead">Tu n’attribues pas de note : tu attribues un <b>niveau par tâche</b>, jamais un niveau global.</p>
+   <div class="flipgrid three">
+     ${flip('Par tâche', 'Chaque tâche est évaluée <b>indépendamment</b>, quelle que soit la performance sur les autres.')}
+     ${flip('7 valeurs', '« A1 non atteint », A1, A2, B1, B2, C1, C2.')}
+     ${flip('Niveau global', 'Il est calculé par TEO, pas par toi.')}
+   </div>
+   ${B.hint('Touche chaque carte pour la retourner.')}
+   ${B.cecrl(`<p>La correction est <b>double</b> : centre d’examen et FEI, en double aveugle, sans connaître le niveau attribué par l’autre. Une <b>3<sup>e</sup> correction</b> a lieu si l’écart dépasse un niveau.</p>`)}` },
+ { title: 'S’entraîner sur des extraits', illus: 'evaluer', html: `
+   <p class="lead">Les critères sont ceux du CECRL : lexique, morphosyntaxe, fluidité, interaction, structuration. Tu les retrouves par niveau dans l’<b>Annexe 4</b> du manuel.</p>
+   ${B.gold('<p>Observe <b>ce que le candidat fait</b> : longueur des énoncés, enchaînement des idées, qualité de la prise de position. N’évalue pas la voix ni l’accent.</p>')}
+   ${B.hint('Les extraits suivants sont inventés : ils illustrent des profils, ils ne reproduisent aucun sujet officiel.')}` }
+]
+};
+
+const DEFS = [
+ { n:'d', id:'d', title:'Diagnostic éclair', tab:'Diagnostic', phase:'Pour commencer', icon:'bolt', illus:'diag', color:'#5b4b9a', min:3,
+   obj:'Faire le point en huit questions sur les réflexes de l’examinateur.', revoir:'Reprends le manuel de l’examinateur et relis les chapitres sur le déroulement de l’entretien.', gold:'' },
+ { n:1, id:'m1', title:'Rôle et posture', tab:'Rôle', phase:'Les bases', icon:'users', illus:'role', color:'#114A9F', min:4,
+   obj:'Rappeler ce que l’examinateur fait, et surtout ce qu’il ne fait pas, face au candidat.',
+   revoir:'Reste neutre et discret : vouvoie, encourage sans évaluer à voix haute, ne corrige jamais, ne relance pas à la moindre pause.' },
+ { n:2, id:'m2', title:'Durées et structure', tab:'Durées', phase:'Le déroulement', icon:'clock', illus:'durees', color:'#13806f', min:5,
+   obj:'Retrouver les durées, les temps de parole et le rythme de chaque tâche.',
+   revoir:'Revois les durées de ta session et la règle des temps de parole : réponses de 20 à 30 secondes, un tiers de la parole au maximum.' },
+ { n:3, id:'m3', title:'Avant et accueil', tab:'Accueil', phase:'Le déroulement', icon:'headphones', illus:'avant', color:'#2b3a67', min:5,
+   obj:'Revoir le matériel, l’accueil, le contrôle d’identité et l’explication du déroulement.',
+   revoir:'Teste l’enregistrement avant le premier candidat depuis les deux places, vérifie toujours l’identité et reste en français pendant l’entretien.' },
+ { n:4, id:'m4', title:'Conduire l’entretien', tab:'Entretien', phase:'La conduite', icon:'chat', illus:'entretien', color:'#c8553d', min:5,
+   obj:'Choisir la bonne relance, la bonne aide ou le bon silence.',
+   revoir:'Une question à la fois, relances ouvertes appuyées sur les mots du candidat, aide au-delà de 10 secondes de silence, annonce claire du changement de tâche.' },
+ { n:5, id:'m5', title:'Fraude et situations atypiques', tab:'Cas limites', phase:'La conduite', icon:'shield', illus:'fraude', color:'#b23a48', min:4,
+   obj:'Réagir correctement face à la récitation, au blocage, à la panne et à la confidentialité.',
+   revoir:'Face à une récitation, interromps poliment avec des questions liées à la tâche. En cas d’enregistrement défectueux, contacte ton responsable. Rends tout le matériel.' },
+ { n:6, id:'m6', title:'Évaluer', tab:'Évaluer', phase:'L’évaluation', icon:'scale', illus:'evaluer', color:'#5b4b9a', min:6,
+   obj:'Rappeler les règles d’évaluation, puis estimer le niveau d’extraits écrits.',
+   revoir:'Évalue chaque tâche indépendamment, sur l’échelle à 7 valeurs, avec les descripteurs de l’Annexe 4. Ne vise pas la moyenne.' }
+];
+
+/* ---- conversion v1 -> écrans du modèle ---- */
+function mkQcm(it, id, title){
+  return { type:'qcm', id, title, prompt: it.q, context: it.ctx ? `<p>${esc(it.ctx)}</p>` : '', options: it.o, answer: it.a, why: it.why + pg(it.ref) };
+}
+function actsFor(def, track){
+  const items = (def.n==='d' ? DIAG : MODS[def.n-1].items).filter(x => !x.only || x.only===track);
+  const out = []; let tf=null, lv=null; const k = i => `${def.id}-${i}`; let c=0;
+  items.forEach(it => {
+    if(def.n==='d'){ out.push(mkQcm(it, k(++c), 'Question éclair '+c)); return; }
+    if(it.t==='mcq' && it.o.length===2 && it.o[0]==='Conforme'){
+      if(!tf){ tf = { type:'cat', id:k(++c), title:'Bonne ou mauvaise pratique ?', prompt:'Pour chaque situation, indique si la pratique de l’examinateur est conforme ou non.', cats:['Conforme','Non conforme'], layout:'tf', items:[], why:'Relis la justification sous chaque situation.' }; out.push(tf); }
+      tf.items.push({ t: it.ctx, c: it.a, why: it.why + pg(it.ref) });
+    } else if(it.t==='match'){
+      out.push({ type:'cat', id:k(++c), title:'Associer les durées', prompt: it.q, cats: it.ch, layout:'cards', items: it.rows.map(r => ({ t:r[0], c: it.ch.indexOf(r[1]) })), why: it.why + pg(it.ref) });
+    } else if(it.t==='order'){
+      out.push({ type:'order', id:k(++c), title:'Remettre dans l’ordre', prompt: it.q, items: it.steps, why: it.why + pg(it.ref) });
+    } else if(it.t==='level'){
+      if(!lv){ lv = { type:'cat', id:k(++c), title:'Estimer le niveau', prompt:'Ces extraits écrits sont inventés. Pour chacun, choisis le niveau qui correspond le mieux à la performance.', cats: LEVELS, layout:'cards', items:[], why:'Compare chaque extrait aux descripteurs de l’Annexe 4.' }; out.push(lv); }
+      lv.items.push({ k: it.ctx, t: it.text, c: LEVELS.indexOf(it.a), why: it.why + pg(it.ref) });
+    } else out.push(mkQcm(it, k(++c), 'Mise en situation'));
+  });
+  return out;
+}
+function buildModules(track){
+  return DEFS.map(def => {
+    const learn = (LEARN[def.n]||[]).filter(s => !s.only || s.only===track).map(s => ({ type:'learn', title:s.title, illus:s.illus, html:s.html }));
+    const acts = actsFor(def, track);
+    // un apport au début, puis alternance simple : apports d'abord, activités ensuite
+    return Object.assign({}, def, { screens: [...learn, ...acts] });
+  });
+}
+const GOLDEN = [
+  ['Posture', 'Est-ce que je me contente d’encourager, sans évaluer à voix haute et sans corriger ?'],
+  ['Durées', 'Est-ce que je respecte les durées et les temps de parole de ma session (tâche 2 : un tiers de la parole au maximum) ?'],
+  ['Accueil', 'Ai-je testé l’enregistrement, vérifié l’identité et expliqué le déroulement ?'],
+  ['Conduite', 'Ma relance est-elle ouverte et appuyée sur ce que vient de dire le candidat ?'],
+  ['Cas limites', 'Ai-je gardé les trois tâches et prévenu mon responsable si l’enregistrement est défectueux ?'],
+  ['Évaluation', 'Ai-je évalué chaque tâche indépendamment, avec les descripteurs de l’Annexe 4 ?']
+];
+const MEMO_CARD = () => {
+  const items = [...MEMO.common, ...MEMO[S.track==='IRN'?'IRN':'TP']];
+  return `<div class="card" style="margin-top:16px"><h3 style="margin-top:0">${ic('doc',18)} Ton mémo, à garder sur toi</h3><ol class="steps3">${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`;
+};
+
+</script>
+<script>
+/* ================== ÉTAT ================== */
+const KEY = 'ifr-tcf-examinateurs-v1';
+const LOGO = document.querySelector('header img').src;
+let MODULES = buildModules('TP');
+let TABS = [];
+let S = fresh();
+function fresh(){ return {nom:'',prenom:'',track:'TP',m:0,s:0,done:{},started:false,finished:false,end:null}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+const saved = load();
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const ACTS = {};
+function applyTrack(t){ t = (t==='IRN') ? 'IRN' : 'TP'; MODULES = buildModules(t); Object.keys(ACTS).forEach(k=>delete ACTS[k]); MODULES.forEach((m,mi) => m.screens.forEach(sc => { if(sc.id) { ACTS[sc.id] = {...sc, mi}; } })); TABS = [{tab:'Accueil', color:'#114A9F'}, ...MODULES, {tab:'Bilan', color:'#114A9F'}]; }
+applyTrack((typeof saved!=='undefined' && saved && saved.track) || 'TP');
+function maxOf(a){ return 10 * (a.type==='qcm' ? 1 : a.type==='multi' ? a.options.length : a.items.length); }
+function totalPts(){ return Object.values(S.done).reduce((t,d)=>t+d.pts,0); }
+function modScore(mi){ let p=0,mx=0; MODULES[mi].screens.forEach(sc=>{ if(sc.id){ mx+=maxOf(sc); if(S.done[sc.id]) p+=S.done[sc.id].pts; } }); return {p,mx,pct: mx? Math.round(100*p/mx):0}; }
+function grand(){ let p=0,mx=0; MODULES.forEach((m,i)=>{const r=modScore(i); p+=r.p; mx+=r.mx;}); return {p,mx,pct:Math.round(100*p/mx)}; }
+
+function hash(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function shuffled(n, seed){ const a=[...Array(n).keys()]; let s=hash(seed)||1; for(let i=n-1;i>0;i--){ s=(Math.imul(s,1103515245)+12345)>>>0; const j=s%(i+1); [a[i],a[j]]=[a[j],a[i]]; } if(a.every((v,i)=>v===i) && n>1){ a.push(a.shift()); } return a; }
+
+/* ================== AUDIO ================== */
+const Audio2 = {
+  ctx:null, on:false, sfx:true, vol:0.45, timer:null, step:0, next:0,
+  init(){
+    if(this.ctx) return;
+    const C = new (window.AudioContext||window.webkitAudioContext)(); this.ctx = C;
+    this.out = C.createDynamicsCompressor(); this.out.threshold.value=-18; this.out.ratio.value=3; this.out.connect(C.destination);
+    this.master = C.createGain(); this.master.gain.value = 0;
+    this.tone = C.createBiquadFilter(); this.tone.type='lowpass'; this.tone.frequency.value=2400; this.tone.Q.value=.4;
+    this.master.connect(this.tone); this.tone.connect(this.out);
+    this.sfxBus = C.createGain(); this.sfxBus.gain.value=.55; this.sfxBus.connect(this.out);
+    // reverb
+    const len = C.sampleRate*2.2, ir = C.createBuffer(2,len,C.sampleRate);
+    for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
+    this.rev = C.createConvolver(); this.rev.buffer = ir; this.revGain = C.createGain(); this.revGain.gain.value=.32;
+    this.rev.connect(this.revGain); this.revGain.connect(this.master);
+    // buses
+    this.keys = C.createGain(); this.keys.gain.value=.9; this.keys.connect(this.master); this.keys.connect(this.rev);
+    this.drums = C.createGain(); this.drums.gain.value=.75; this.drums.connect(this.master);
+    this.bassBus = C.createGain(); this.bassBus.gain.value=.9; this.bassBus.connect(this.master);
+    // noise
+    const nb = C.createBuffer(1, C.sampleRate*2, C.sampleRate), nd = nb.getChannelData(0);
+    for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1; this.noise = nb;
+    // vinyl crackle
+    const cb = C.createBuffer(1, C.sampleRate*5, C.sampleRate), cd = cb.getChannelData(0);
+    for(let i=0;i<cd.length;i++){ cd[i] = (Math.random()*2-1)*0.012 + (Math.random()<0.0007 ? (Math.random()*2-1)*0.6 : 0); }
+    const cs = C.createBufferSource(); cs.buffer=cb; cs.loop=true; const hp=C.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=900;
+    const cg = C.createGain(); cg.gain.value=.22; cs.connect(hp); hp.connect(cg); cg.connect(this.master); cs.start();
+    // wobble on tone (tape feel)
+    const lfo=C.createOscillator(), lg=C.createGain(); lfo.frequency.value=.13; lg.gain.value=500; lfo.connect(lg); lg.connect(this.tone.frequency); lfo.start();
+  },
+  mtof(m){ return 440*Math.pow(2,(m-69)/12); },
+  ep(t, m, dur, vel){
+    const C=this.ctx, f=this.mtof(m), g=C.createGain();
+    const o1=C.createOscillator(); o1.type='sine'; o1.frequency.value=f;
+    const o2=C.createOscillator(); o2.type='triangle'; o2.frequency.value=f*1.004;
+    const o3=C.createOscillator(); o3.type='sine'; o3.frequency.value=f*2;
+    const g2=C.createGain(); g2.gain.value=.22; const g3=C.createGain(); g3.gain.setValueAtTime(.18,t); g3.gain.exponentialRampToValueAtTime(.001,t+.6);
+    o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
+    const a=vel*.085; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a,t+.012); g.gain.exponentialRampToValueAtTime(a*.35,t+1.1);
+    g.gain.setValueAtTime(a*.35,t+dur); g.gain.exponentialRampToValueAtTime(.0001,t+dur+.6);
+    g.connect(this.keys); [o1,o2,o3].forEach(o=>{o.start(t); o.stop(t+dur+.7);});
+  },
+  bell(t, m, vel){
+    const C=this.ctx, f=this.mtof(m), g=C.createGain(), o=C.createOscillator(), o2=C.createOscillator(), g2=C.createGain();
+    o.type='sine'; o.frequency.value=f; o2.type='sine'; o2.frequency.value=f*3.01; g2.gain.value=.12;
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vel*.05,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+1.6);
+    g.connect(this.keys); o.start(t); o2.start(t); o.stop(t+1.7); o2.stop(t+1.7);
+  },
+  bass(t, m, dur){
+    const C=this.ctx, f=this.mtof(m), o=C.createOscillator(), o2=C.createOscillator(), g=C.createGain(), lp=C.createBiquadFilter();
+    o.type='sine'; o.frequency.value=f; o2.type='triangle'; o2.frequency.value=f; const g2=C.createGain(); g2.gain.value=.25;
+    lp.type='lowpass'; lp.frequency.value=420;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(this.bassBus);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.3,t+.02); g.gain.exponentialRampToValueAtTime(.16,t+dur*.6); g.gain.exponentialRampToValueAtTime(.0001,t+dur+.08);
+    o.start(t); o2.start(t); o.stop(t+dur+.1); o2.stop(t+dur+.1);
+  },
+  kick(t, v){
+    const C=this.ctx, o=C.createOscillator(), g=C.createGain();
+    o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(42,t+.13);
+    g.gain.setValueAtTime(.62*v,t); g.gain.exponentialRampToValueAtTime(.001,t+.32);
+    o.connect(g); g.connect(this.drums); o.start(t); o.stop(t+.35);
+  },
+  snare(t, v){
+    const C=this.ctx, n=C.createBufferSource(); n.buffer=this.noise;
+    const bp=C.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1700; bp.Q.value=.7;
+    const g=C.createGain(); g.gain.setValueAtTime(.2*v,t); g.gain.exponentialRampToValueAtTime(.001,t+.2);
+    n.connect(bp); bp.connect(g); g.connect(this.drums); g.connect(this.rev); n.start(t,Math.random()); n.stop(t+.22);
+    const o=C.createOscillator(), og=C.createGain(); o.type='triangle'; o.frequency.value=185;
+    og.gain.setValueAtTime(.12*v,t); og.gain.exponentialRampToValueAtTime(.001,t+.08); o.connect(og); og.connect(this.drums); o.start(t); o.stop(t+.1);
+  },
+  hat(t, v){
+    const C=this.ctx, n=C.createBufferSource(); n.buffer=this.noise;
+    const hp=C.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000;
+    const g=C.createGain(); g.gain.setValueAtTime(.05*v,t); g.gain.exponentialRampToValueAtTime(.001,t+.045);
+    n.connect(hp); hp.connect(g); g.connect(this.drums); n.start(t,Math.random()); n.stop(t+.06);
+  },
+  CH: [ {b:38, v:[53,57,60,64]}, {b:43, v:[53,59,64,69]}, {b:36, v:[52,55,59,62]}, {b:45, v:[55,59,60,64]} ],
+  PENTA: [69,72,74,76,79,81,84],
+  schedule(){
+    const C=this.ctx, spb=60/74, s16=spb/4;
+    while(this.next < C.currentTime + .15){
+      const i=this.step, inBar=i%16, bar=Math.floor(i/16), ch=this.CH[bar%4], phrase=Math.floor(bar/4)%4;
+      let t=this.next; if(inBar%4===2) t+=s16*.3;
+      // drums (intro sans batterie sur 2 mesures)
+      if(bar>=2){
+        if(inBar===0 || inBar===10 || (inBar===7 && bar%2===1)) this.kick(t, inBar===0?1:.75);
+        if(inBar===4 || inBar===12) this.snare(t, .9+Math.random()*.1);
+        if(inBar%2===0 && Math.random()>.1) this.hat(t, inBar%4===0 ? .9 : .55+Math.random()*.3);
+        if(inBar===15 && Math.random()<.3) this.hat(t,.4);
+      }
+      // bass
+      if(bar>=1){
+        if(inBar===0) this.bass(t, ch.b, s16*6);
+        if(inBar===10) this.bass(t, ch.b + (bar%2 ? 7 : 0), s16*3);
+        if(inBar===14 && bar%4===3) this.bass(t, ch.b + 5, s16*1.5);
+      }
+      // keys
+      if(inBar===0) ch.v.forEach((m,k)=>this.ep(t+k*.018, m, s16*13, .8+Math.random()*.2));
+      if(inBar===11 && Math.random()<.45) ch.v.slice(1).forEach((m,k)=>this.ep(t+k*.015, m, s16*4, .45));
+      // melody
+      if(phrase>=1 && [2,6,9,14].includes(inBar) && Math.random()<.32){ const p=this.PENTA[Math.floor(Math.random()*this.PENTA.length)]; this.bell(t,p,.8+Math.random()*.4); }
+      this.next += s16; this.step++;
+    }
+  },
+  async start(){
+    try{
+      this.init(); if(this.ctx.state!=='running') await this.ctx.resume();
+      if(!this.timer){ this.step=0; this.next=this.ctx.currentTime+.08; this.timer=setInterval(()=>this.schedule(),30); }
+      const g=this.master.gain, t=this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(this.vol,t+1.5);
+      this.on=true; updAudioUI();
+    }catch(e){ this.on=false; updAudioUI(); }
+  },
+  stop(){
+    if(!this.ctx) return; const g=this.master.gain, t=this.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(0,t+.6);
+    setTimeout(()=>{ if(!this.on){ clearInterval(this.timer); this.timer=null; } },700);
+    this.on=false; updAudioUI();
+  },
+  setVol(v){ this.vol=v; if(this.ctx && this.on){ const t=this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(v,t,.1); } },
+  tone2(freq, t, dur, type, vol){
+    const C=this.ctx, o=C.createOscillator(), g=C.createGain(); o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.25,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(this.sfxBus); o.start(t); o.stop(t+dur+.05); return o;
+  },
+  fx(kind){
+    if(!this.sfx) return; try{ this.init(); if(this.ctx.state!=='running') this.ctx.resume(); }catch(e){ return; }
+    const t=this.ctx.currentTime+.01;
+    if(kind==='good'){ this.tone2(880,t,.18); this.tone2(1318.5,t+.09,.35); this.tone2(1760,t+.18,.4,'sine',.12); }
+    else if(kind==='mid'){ this.tone2(660,t,.2); this.tone2(784,t+.1,.3); }
+    else if(kind==='bad'){ const o=this.tone2(240,t,.35,'triangle',.22); o.frequency.exponentialRampToValueAtTime(150,t+.3); }
+    else if(kind==='tap'){ this.tone2(1200,t,.05,'sine',.06); }
+    else if(kind==='done'){ [523.3,659.3,784,1046.5].forEach((f,i)=>this.tone2(f,t+i*.1,.45,'sine',.18)); }
+    else if(kind==='fanfare'){ [523.3,659.3,784,1046.5,784,1046.5,1318.5].forEach((f,i)=>this.tone2(f,t+i*.12,.5,'triangle',.16)); }
+  }
+};
+function updAudioUI(){
+  $('#musicBtn').classList.toggle('paused', !Audio2.on);
+  $('#musicBtn').classList.toggle('off', !Audio2.on);
+  $('#musicToggle').textContent = Audio2.on ? 'Couper' : 'Lancer';
+  $('#sfxBtn').classList.toggle('off', !Audio2.sfx);
+  $('#sfxBtn').innerHTML = ic(Audio2.sfx ? 'bell' : 'belloff', 18);
+}
+$('#musicBtn').onclick = (e) => { e.stopPropagation(); const p=$('#volPanel'); p.hidden=!p.hidden; };
+$('#musicToggle').onclick = () => { Audio2.on ? Audio2.stop() : Audio2.start(); };
+$('#vol').oninput = (e) => { const v=e.target.value/100; Audio2.setVol(v*0.9); if(v>0 && !Audio2.on) Audio2.start(); };
+$('#sfxBtn').onclick = () => { Audio2.sfx=!Audio2.sfx; updAudioUI(); Audio2.fx('tap'); };
+document.addEventListener('click', (e)=>{ const p=$('#volPanel'); if(!p.hidden && !p.contains(e.target) && e.target.closest('#musicBtn')===null) p.hidden=true; });
+
+/* ================== RENDU ================== */
+function renderTabs(){
+  $('#tabs').innerHTML = TABS.map((t,i)=>{
+    const cls = i===S.m ? 'cur' : (i<S.m ? 'done' : 'lock');
+    const n = i===0 ? ic('flag',12) : (i===TABS.length-1 ? ic('star',12) : (i<S.m ? ic('check',13) : (t.icon && i===S.m ? ic(t.icon,12) : i)));
+    return `<div class="tab ${cls}" style="--c:${t.color}"><span class="n">${n}</span><span class="lbl">${esc(t.tab)}</span></div>`;
+  }).join('');
+  const cur = $('#tabs .cur'); if(cur) cur.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+  // progress
+  const allScreens = MODULES.reduce((t,m)=>t+m.screens.length,0);
+  let doneScreens = 0; for(let i=0;i<S.m-1 && i<MODULES.length;i++) doneScreens += MODULES[i].screens.length;
+  if(S.m>=1 && S.m<=MODULES.length) doneScreens += S.s;
+  if(S.m>MODULES.length) doneScreens = allScreens;
+  $('#progbar').style.width = (100*doneScreens/allScreens)+'%';
+  $('#pts').textContent = totalPts();
+  $('#hsub').textContent = S.m===0 ? 'Examinateurs TCF · environ 30 minutes' : (S.m>MODULES.length ? 'Parcours terminé' : `Étape ${S.m} sur ${MODULES.length} · ${MODULES[S.m-1].tab}`);
+}
+
+function render(){
+  renderTabs();
+  const v = $('#view'); $('#main').scrollTop = 0;
+  if(S.m===0) return renderWelcome(v);
+  if(S.m>MODULES.length) return renderBilan(v);
+  const M = MODULES[S.m-1], sc = M.screens[S.s];
+  $('#foot').hidden = false;
+  const isAct = !!sc.id;
+  const kind = {order:'Remettre dans l’ordre', cat:'Classer', qcm:'Choisir la bonne réponse', multi:'Cocher les bonnes réponses'}[sc.type];
+  const AICON = {order:'list', cat:'layers', qcm:'help', multi:'checks'}[sc.type];
+  const nItems = sc.type==='qcm' ? 1 : sc.type==='multi' ? sc.options.length : (sc.items||[]).length;
+  v.innerHTML = `<div class="shead" style="--c:${M.color}"><span class="sh-ic">${ic(M.icon,26)}</span><div class="sh-tx"><div class="k">Étape ${S.m} · ${esc(M.phase)}</div><h2>${esc(M.title)}</h2><div class="obj">${ic('target',14)} <span>${esc(M.obj)}</span></div></div><span class="badge">${ic('clock',13)} ≈ ${M.min} min</span></div>
+    <div class="card ${isAct?'act-card':''}" style="--c:${M.color}">${isAct ? `<div class="act-head"><span class="ah-ic">${ic(AICON,22)}</span><div class="ah-tx"><span class="act-type">${ic('activity',13)} Activité ${M.screens.filter(x=>x.id).indexOf(sc)+1}/${M.screens.filter(x=>x.id).length} · ${kind}</span><h3>${esc(sc.title)}</h3></div><div class="ah-count"><b id="actCount">0</b><span>/ ${nItems}</span><small>répondu${nItems>1?'s':''}</small></div></div><div class="ah-bar"><i id="actBar"></i></div>` : `${sc.illus ? `<figure class="spot">${ILL[sc.illus]()}</figure>` : ''}<h3 class="lt">${ic('bulb',18)} ${esc(sc.title)}</h3>`}<div id="body"></div></div>`;
+  const body = $('#body');
+  if(sc.type==='learn'){ body.innerHTML = sc.html; wireLearn(body); }
+  else renderAct(body, sc);
+  // dots
+  $('#dots').innerHTML = M.screens.map((x,i)=>`<i class="${i===S.s?'c':(i<S.s?'d':'')}" title="${x.id?'Activité':'Apport'}"></i>`).join('');
+  $('#prevBtn').style.visibility = S.s>0 ? 'visible' : 'hidden';
+  updNext();
+}
+function updNext(){
+  if(S.m===0 || S.m>MODULES.length) return;
+  const M = MODULES[S.m-1], sc = M.screens[S.s], last = S.s===M.screens.length-1;
+  const b = $('#nextBtn');
+  b.disabled = !!(sc.id && !S.done[sc.id]);
+  b.innerHTML = last ? (S.m===MODULES.length ? `Voir mon bilan ${ic('star',16)}` : 'Étape suivante ›') : 'Continuer ›';
+  b.classList.toggle('orange', last);
+}
+$('#nextBtn').onclick = () => {
+  const M = MODULES[S.m-1];
+  if(S.s < M.screens.length-1){ S.s++; Audio2.fx('tap'); }
+  else {
+    const r = modScore(S.m-1);
+    S.m++; S.s=0;
+    if(S.m>MODULES.length){ S.finished=true; S.end = S.end || new Date().toISOString(); }
+    else { Audio2.fx('done'); save(); render(); showTransition(S.m-2, r); return; }
+  }
+  save(); render();
+};
+$('#prevBtn').onclick = () => { if(S.s>0){ S.s--; save(); render(); } };
+
+function wireLearn(root){
+  $$('.flip', root).forEach(f => f.onclick = () => { f.classList.toggle('on'); Audio2.fx('tap'); });
+  $$('[data-switch]', root).forEach(sw => {
+    $$('button', sw).forEach(b => b.onclick = () => {
+      $$('button', sw).forEach(x=>x.classList.toggle('on', x===b)); Audio2.fx('tap');
+      const key = sw.dataset.switch, v = b.dataset.v;
+      if(key==='reb'){ $('#reb', root).classList.toggle('up', v==='conc'); }
+      $$(`[data-panel="${key}"]`, root).forEach(p => p.hidden = p.dataset.v !== v);
+    });
+  });
+  $$('[data-stepper]', root).forEach(st => {
+    $$('.stepper-btns button', st).forEach(b => b.onclick = () => {
+      $$('.stepper-btns button', st).forEach(x=>x.classList.toggle('on', x===b));
+      $$('.stepper-p', st).forEach(p => p.hidden = p.dataset.i !== b.dataset.i); Audio2.fx('tap');
+    });
+  });
+  $$('details', root).forEach(d => d.addEventListener('toggle', ()=>{ if(d.open) Audio2.fx('tap'); }));
+}
+
+/* ---------- activités ---------- */
+function setCount(n, tot){ const c=$('#actCount'), b=$('#actBar'); if(c) c.textContent=n; if(b) b.style.width=(100*n/tot)+'%'; }
+function renderAct(body, a){
+  const done = S.done[a.id];
+  body.innerHTML = (a.context ? `<div class="ctx">${a.context}</div>` : '') + `<p class="prompt">${a.prompt}</p><div id="zone"></div><div class="validate"><button class="btn" id="valBtn" disabled>Valider</button></div><div id="fbz"></div>`;
+  const zone = $('#zone', body), val = $('#valBtn', body);
+  if(done) val.parentNode.hidden = true;
+  ({order:actOrder, cat:actCat, qcm:actQcm, multi:actMulti})[a.type](a, zone, val, done);
+  if(done){ showFb(a, done, false); const t=maxOf(a)/10; setCount(t,t); }
+}
+function finish(a, pts, resp, btn){
+  const mx = maxOf(a);
+  S.done[a.id] = {pts, max:mx, resp}; save();
+  btn.parentNode.hidden = true;
+  const r = pts/mx;
+  Audio2.fx(r>=.99 ? 'good' : r>=.5 ? 'mid' : 'bad');
+  if(pts>0){ const rc = btn.getBoundingClientRect(); const f = document.createElement('div'); f.className='float'; f.textContent = `+${pts}`;
+    f.style.left = (rc.left + rc.width/2 - 20)+'px'; f.style.top = (rc.top - 10)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1200);
+    const sc=$('#score'); sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); }
+  $('#pts').textContent = totalPts();
+  showFb(a, S.done[a.id], true);
+  updNext();
+}
+function showFb(a, d, scroll){
+  const r = d.pts/d.max;
+  const cls = r>=.99 ? 'good' : r>=.5 ? 'mid' : 'bad';
+  const icn = ic(r>=.99 ? 'star' : r>=.5 ? 'check' : 'bulb', 22);
+  const title = r>=.99 ? 'Parfait !' : r>=.75 ? 'Très bien, presque tout juste.' : r>=.5 ? 'C’est un bon début.' : 'À retravailler : relisez l’explication.';
+  const why = a.why ? `<p>${a.why}</p>` : '';
+  $('#fbz').innerHTML = `<div class="fb ${cls}"><span class="fb-ic">${icn}</span><div><b>${title} · ${d.pts} / ${d.max} pts</b>${why}</div></div>`;
+  if(scroll) setTimeout(()=>{ const z=$('#fbz'); if(z) z.scrollIntoView({behavior:'smooth', block:'nearest'}); },80);
+}
+function actQcm(a, zone, val, done){
+  let sel = done ? done.resp : null;
+  zone.innerHTML = `<div class="opts">${a.options.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${'ABCDEF'[i]}</span><span>${o}</span></button>`).join('')}</div>`;
+  const btns = $$('.opt', zone);
+  const paint = (final) => btns.forEach((b,i)=>{ b.classList.toggle('sel', !final && i===sel);
+    if(final){ b.disabled=true; if(i===a.answer) b.classList.add('ok'); else if(i===sel) b.classList.add('ko'); } });
+  if(done){ paint(true); setCount(1,1); return; }
+  btns.forEach((b,i)=> b.onclick = () => { sel=i; paint(false); val.disabled=false; setCount(1,1); Audio2.fx('tap'); });
+  val.onclick = () => { paint(true); finish(a, sel===a.answer?10:0, sel, val); };
+}
+function actMulti(a, zone, val, done){
+  const sel = new Set(done ? done.resp : []);
+  zone.innerHTML = `<div class="opts">${a.options.map((o,i)=>`<button class="opt multi" data-i="${i}"><span class="l">✓</span><span>${o.t}</span></button>`).join('')}</div>`;
+  const btns = $$('.opt', zone);
+  const paint = (final) => btns.forEach((b,i)=>{ const s=sel.has(i), ok=a.options[i].ok;
+    b.classList.toggle('sel', !final && s);
+    if(final){ b.disabled=true; if(s && ok) b.classList.add('ok'); else if(s && !ok) b.classList.add('ko'); else if(!s && ok) b.classList.add('miss'); } });
+  if(done){ paint(true); return; }
+  btns.forEach((b,i)=> b.onclick = () => { sel.has(i)?sel.delete(i):sel.add(i); paint(false); val.disabled = sel.size===0; setCount(sel.size, a.options.length); Audio2.fx('tap'); });
+  val.onclick = () => { paint(true); const pts = 10*a.options.filter((o,i)=>o.ok===sel.has(i)).length; finish(a, pts, [...sel], val); };
+}
+function actCat(a, zone, val, done){
+  const order = shuffled(a.items.length, a.id);
+  const sel = done ? done.resp.slice() : Array(a.items.length).fill(null);
+  zone.innerHTML = `<div class="items ${a.layout||''}">${order.map(ix=>{ const it=a.items[ix];
+    return `<div class="item" data-ix="${ix}">${it.k?`<span class="k">${esc(it.k)}</span>`:''}<p>${esc(it.t)}</p><div class="chips">${a.cats.map((c,ci)=>`<button class="chip" data-c="${ci}">${esc(c)}</button>`).join('')}</div></div>`; }).join('')}</div>`;
+  const paint = (final) => $$('.item', zone).forEach(el => {
+    const ix=+el.dataset.ix, it=a.items[ix], s=sel[ix];
+    el.classList.toggle('set', s!==null);
+    $$('.chip', el).forEach(ch => { const c=+ch.dataset.c;
+      ch.classList.toggle('sel', !final && c===s);
+      if(final){ ch.disabled=true; if(c===it.c && c===s) ch.classList.add('good'); else if(c===s) ch.classList.add('bad'); else if(c===it.c) ch.classList.add('should'); } });
+    if(final){ el.classList.add(s===it.c?'ok':'ko'); if(it.why && !$('.why',el)) el.insertAdjacentHTML('beforeend', `<div class="why">${s===it.c?'✔':'✘'} ${esc(it.why)}</div>`); }
+  });
+  if(done){ paint(true); return; }
+  $$('.item', zone).forEach(el => $$('.chip', el).forEach(ch => ch.onclick = () => { sel[+el.dataset.ix] = +ch.dataset.c; paint(false); val.disabled = sel.some(x=>x===null); setCount(sel.filter(x=>x!==null).length, a.items.length); Audio2.fx('tap'); }));
+  val.onclick = () => { paint(true); const pts = 10*a.items.filter((it,i)=>sel[i]===it.c).length; finish(a, pts, sel, val); };
+}
+function actOrder(a, zone, val, done){
+  const order = shuffled(a.items.length, a.id);
+  let seq = done ? done.resp.slice() : [];
+  zone.innerHTML = `<div class="ord"><div><h4>Éléments</h4><div class="pool"></div></div><div><h4>Votre ordre</h4><ol class="seq"></ol></div></div><div class="exp"></div>`;
+  const pool=$('.pool',zone), sq=$('.seq',zone);
+  const draw = (final) => {
+    pool.innerHTML = order.filter(i=>!seq.includes(i)).map(i=>`<button data-i="${i}">${esc(a.items[i])}</button>`).join('');
+    if(final && !pool.innerHTML) pool.parentNode.innerHTML = `<h4>Ordre attendu</h4><ol class="seq">${a.items.map((t,i)=>`<li class="ok"><span class="n">${i+1}</span><span>${esc(t)}</span></li>`).join('')}</ol>`;
+    sq.innerHTML = seq.map((i,p)=>`<li class="${final?(i===p?'ok':'ko'):''}"><span class="n">${p+1}</span><span>${esc(a.items[i])}</span>${final?'':`<button class="x" data-p="${p}" aria-label="Retirer">×</button>`}</li>`).join('');
+    if(final) return;
+    $$('button', pool).forEach(b => b.onclick = () => { seq.push(+b.dataset.i); Audio2.fx('tap'); draw(false); });
+    $$('.x', sq).forEach(b => b.onclick = () => { seq.splice(+b.dataset.p,1); draw(false); });
+    val.disabled = seq.length !== a.items.length; setCount(seq.length, a.items.length);
+  };
+  if(done){ draw(true); return; }
+  draw(false);
+  val.onclick = () => { draw(true); const pts = 10*seq.filter((v,p)=>v===p).length; finish(a, pts, seq, val); };
+}
+
+/* ---------- accueil ---------- */
+function nbActs(t){ return buildModules(t).reduce((n,m)=>n+m.screens.filter(s=>s.id).length,0); }
+function renderWelcome(v){
+  $('#foot').hidden = true;
+  const canResume = saved && saved.started && !saved.finished && saved.nom;
+  const wasDone = saved && saved.finished;
+  let trk = (saved && saved.track) || 'TP';
+  v.innerHTML = `<div class="hero">
+      <div class="hero-tx"><div class="k">Autoformation · L’équipe pédagogique de l’Institut français de Rabat</div><h1>Actualiser ses connaissances d’examinateur TCF</h1>
+      <div class="bars"><i style="background:#6f9be6"></i><i style="background:#3fbfa6"></i><i style="background:#f08a6e"></i></div>
+      <p>Tu es déjà examinateur ou examinatrice TCF : revois, en quelques étapes, les réflexes de l’épreuve d’expression orale, à partir du <i>Manuel de l’examinateur</i> (FEI, version Q, décembre 2025). Un diagnostic, six modules, des mises en situation et un bilan : environ <b>30 minutes</b>.</p>
+      <div class="hero-pills"><span>${ic('clock',15)} 30 min</span><span>${ic('activity',15)} <b id="nAct">${nbActs(trk)}</b> activités</span><span>${ic('chart',15)} Bilan PDF</span></div></div>
+      <div class="hero-ill">${ILL.intro()}</div></div>
+    <div class="welcome">
+    <div class="route-card"><h3>${ic('route',18)} Ton parcours</h3><ol>${MODULES.map((m,i)=>`<li style="--c:${m.color}"><span class="ri">${ic(m.icon,18)}</span><div><b>${i+1}. ${esc(m.title)}</b><small>${esc(m.obj)}</small></div><em>${m.min} min</em></li>`).join('')}</ol></div>
+    <div class="form">
+      ${canResume ? `<div class="resume">${ic('flag',16)} Bon retour, <b>${esc(saved.prenom)}</b> ! Tu t’étais arrêté·e à l’étape ${Math.min(saved.m,MODULES.length)} : ${esc(MODULES[Math.min(saved.m,MODULES.length)-1].tab)}.<div class="btns"><button class="btn" id="resBtn">Reprendre ${ic('arrow',15)}</button><button class="btn ghost small" id="newBtn">Recommencer</button></div></div>` : ''}
+      ${wasDone ? `<div class="resume">${ic('checks',16)} <b>${esc(saved.prenom)}</b>, tu as terminé ce parcours.<div class="btns"><button class="btn" id="seeBtn">Revoir mon bilan</button><button class="btn ghost small" id="newBtn2">Recommencer</button></div></div>` : ''}
+      <h3 class="fh">${ic('users',18)} Avant de commencer</h3>
+      <div><label>Ton épreuve</label><div class="trk"><button type="button" class="trk-b ${trk==='TP'?'on':''}" data-t="TP"><b>TCF TP · QC · CA</b><small>12 min · 2 min de préparation en tâche 2</small></button><button type="button" class="trk-b ${trk==='IRN'?'on':''}" data-t="IRN"><b>TCF IRN</b><small>10 min · sans préparation</small></button></div></div>
+      <div><label for="fNom">Nom</label><input id="fNom" autocomplete="family-name" placeholder="Ton nom"></div>
+      <div><label for="fPrenom">Prénom</label><input id="fPrenom" autocomplete="given-name" placeholder="Ton prénom"></div>
+      <p class="small">Ton nom et ton prénom figureront sur ton bilan téléchargeable. Ils restent sur cet appareil et ne sont envoyés nulle part.</p>
+      <button class="btn orange" id="goBtn" disabled>${ic('headphones',18)} Commencer le parcours</button>
+      <p class="small">${ic('music',14)} La musique d’ambiance démarre au clic ; tu peux la régler ou la couper avec le bouton en haut à droite. Les situations et extraits sont inventés : aucun sujet officiel n’est reproduit. Cette autoformation ne remplace pas le parcours de formation et de renouvellement FEI+.</p>
+    </div></div>`;
+  const n=$('#fNom'), p=$('#fPrenom'), go=$('#goBtn');
+  const chk = () => go.disabled = !(n.value.trim() && p.value.trim());
+  n.oninput = p.oninput = chk;
+  $$('.trk-b').forEach(b => b.onclick = () => { trk = b.dataset.t; $$('.trk-b').forEach(x=>x.classList.toggle('on', x===b)); applyTrack(trk); $('#nAct').textContent = nbActs(trk); Audio2.fx('tap'); });
+  go.onclick = () => { applyTrack(trk); S = fresh(); S.track=trk; S.nom=n.value.trim().toUpperCase(); S.prenom=cap(p.value.trim()); S.started=true; S.m=1; S.s=0; S.begin=new Date().toISOString(); save(); Audio2.start(); render(); };
+  if($('#resBtn')) $('#resBtn').onclick = () => { S = saved; applyTrack(S.track); save(); Audio2.start(); render(); };
+  if($('#seeBtn')) $('#seeBtn').onclick = () => { S = saved; applyTrack(S.track); Audio2.start(); render(); };
+  const nw = () => { try{localStorage.removeItem(KEY);}catch(e){} location.reload(); };
+  if($('#newBtn')) $('#newBtn').onclick = nw; if($('#newBtn2')) $('#newBtn2').onclick = nw;
+}
+function cap(s){ return s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()); }
+
+/* ---------- bilan ---------- */
+function mention(p){ return p>=90 ? 'Maîtrise solide' : p>=75 ? 'Bonne maîtrise' : p>=50 ? 'Maîtrise en cours' : 'À consolider'; }
+function renderBilan(v){
+  $('#foot').hidden = true;
+  const g = grand(), C = 2*Math.PI*80;
+  const weak = MODULES.map((m,i)=>({m, r:modScore(i)})).filter(x=>x.r.pct<75);
+  v.innerHTML = `<div class="shead" style="--c:var(--if)"><span class="sh-ic">${ic('chart',26)}</span><div class="sh-tx"><div class="k">Parcours terminé</div><h2>Ton bilan, ${esc(S.prenom)}</h2></div><span class="badge">${ic('star',13)} ${g.p} / ${g.mx} pts</span></div>
+  <div class="bilan">
+    <div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="#e8edf6" stroke-width="16"/>
+      <circle id="arc" cx="100" cy="100" r="80" fill="none" stroke="url(#gr)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset 1.6s ease"/>
+      <defs><linearGradient id="gr"><stop offset="0" stop-color="#1a4ea1"/><stop offset=".55" stop-color="#13806f"/><stop offset="1" stop-color="#c8553d"/></linearGradient></defs>
+      <text x="100" y="114" text-anchor="middle" class="pct" id="pctT">0 %</text></svg>
+      <div class="mention">${mention(g.pct)}</div><p style="font-size:14px;color:var(--muted);margin:0 0 14px">${g.p} points sur ${g.mx}</p>
+      <button class="btn orange" id="pdfBtn" style="width:100%">${ic('download',18)} Télécharger mon bilan (PDF)</button>
+      <p id="pdfMsg" class="hint" style="margin-top:8px"></p><p class="mailnote">${ic('mail',16)}<span>Merci de nous faire parvenir le document PDF du score par mail.</span></p></div>
+    <div class="card" style="animation-delay:.1s">
+      <p class="lead" style="margin-top:0"><b>${esc(S.prenom)} ${esc(S.nom)}</b>, tu viens de compléter l’autoformation en ligne destinée aux examinateurs TCF (${esc(S.track==='IRN'?'IRN':'TP · QC · CA')}).</p>
+      <h3 style="margin-top:6px">${ic('chart',18)} Résultats par étape</h3>
+      <div class="mods">${MODULES.map((m,i)=>{const r=modScore(i); return `<div class="mod" style="--c:${m.color}"><span class="n">${i+1}</span><div><div class="t">${esc(m.title)}</div><div class="bar"><i data-w="${r.pct}"></i></div></div><span class="v">${r.pct} %</span></div>`;}).join('')}</div>
+      <h3>${ic('bulb',18)} Tes points à revoir</h3>
+      ${weak.length ? `<div class="revoir">${weak.map(x=>`<div style="--c:${x.m.color}"><b>${esc(x.m.title)} <span>${x.r.pct} %</span></b><p>${esc(x.m.revoir)}</p></div>`).join('')}</div>` : `<p>Tu maîtrises l’ensemble des étapes. Garde ton mémo à portée de main avant chaque session.</p>`}
+    </div>
+  </div>
+  ${MEMO_CARD()}
+  <div class="card" style="margin-top:16px"><h3 style="margin-top:0">${ic('star',18)} Tes six réflexes d’or, à garder près de toi</h3>
+    <div class="golden">${GOLDEN.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
+    <div class="final-msg"><figure>${ILL.bilan()}</figure><div><p>${ic('chat',17)} N’hésitez pas à aller vers l’équipe pédagogique pour toute question concernant la formation ou son contenu.</p><p>${ic('mail',17)} Merci de nous faire parvenir le document PDF du score par mail.</p><span class="sig">L’équipe pédagogique de l’Institut français de Rabat</span></div></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn ghost small" id="againBtn">${ic('refresh',15)} Refaire le parcours</button></div>
+  </div>`;
+  requestAnimationFrame(()=>setTimeout(()=>{
+    $('#arc').style.strokeDashoffset = C*(1-g.pct/100);
+    $$('.mod .bar i').forEach(b=>b.style.width=b.dataset.w+'%');
+    let k=0; const it=setInterval(()=>{ k+=Math.max(1,Math.round(g.pct/40)); if(k>=g.pct){k=g.pct; clearInterval(it);} $('#pctT').textContent=k+' %'; },35);
+  },120));
+  if(!S.celebrated){ S.celebrated=true; save(); setTimeout(()=>{ Audio2.fx('fanfare'); confetti(); },500); }
+  $('#pdfBtn').onclick = downloadPdf;
+  $('#againBtn').onclick = () => { const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div><b>Refaire le parcours ?</b><p>Ton score actuel sera effacé de cet appareil. Pense à télécharger ton bilan avant.</p><div class="btns"><button class="btn ghost small" id="mNo">Annuler</button><button class="btn small" id="mYes">Recommencer</button></div></div>`; document.body.appendChild(m);
+    $('#mNo').onclick=()=>m.remove(); $('#mYes').onclick=()=>{ try{localStorage.removeItem(KEY);}catch(e){} location.reload(); }; };
+}
+
+/* ---------- confettis ---------- */
+function confetti(){
+  const cv=$('#confetti'), x=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
+  const cols=['#1a4ea1','#13806f','#c8553d','#ffe552','#21ab88','#ffb7ae','#7ab1e8'];
+  const P=Array.from({length:180},()=>({x:Math.random()*cv.width, y:-20-Math.random()*cv.height*.6, vx:(Math.random()-.5)*3, vy:2+Math.random()*3.5, r:Math.random()*6.28, vr:(Math.random()-.5)*.25, w:6+Math.random()*7, h:4+Math.random()*5, c:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0; (function loop(){ x.clearRect(0,0,cv.width,cv.height); P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.03; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.w/2,-p.h/2,p.w,p.h); x.restore(); });
+    if(++f<300) requestAnimationFrame(loop); else x.clearRect(0,0,cv.width,cv.height); })();
+}
+function showTransition(doneIdx, r){
+  const D = MODULES[doneIdx], N = MODULES[doneIdx+1];
+  const m = document.createElement('div'); m.className='trans';
+  m.innerHTML = `<div class="trans-card" role="dialog" aria-label="Étape terminée">
+    <div class="trans-top" style="--c:${D.color}"><span class="tick">${ic('check',22)}</span><div><small>Étape ${doneIdx+1} terminée</small><b>${esc(D.title)}</b></div><span class="tp">${r.pct} %</span></div>
+    <div class="trans-bar"><i style="--c:${D.color}" data-w="${r.pct}"></i></div>
+    <div class="trans-next"><figure>${ILL[N.illus]()}</figure><div><small style="color:${N.color}">${ic('arrow',14)} Prochaine étape · ${doneIdx+2} sur ${MODULES.length}</small><h3>${esc(N.title)}</h3><p>${ic('target',14)} ${esc(N.obj)}</p>
+      <button class="btn" style="background:${N.color}" id="trGo">Commencer l’étape ${doneIdx+2} ${ic('arrow',16)}</button></div></div></div>`;
+  document.body.appendChild(m);
+  setTimeout(()=>{ const b=$('.trans-bar i',m); if(b) b.style.width=b.dataset.w+'%'; },60);
+  const close=()=>{ m.classList.add('out'); setTimeout(()=>m.remove(),250); Audio2.fx('tap'); };
+  $('#trGo',m).onclick=close; m.addEventListener('click',e=>{ if(e.target===m) close(); });
+}
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+
+/* ================== PDF ================== */
+let DL = null;
+(async()=>{ try{ if(window.claude && typeof window.claude.use==='function'){ DL = await window.claude.use('downloads'); } }catch(e){ DL=null; } })();
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+function wrapText(x, text, X, Y, maxW, lh){
+  const words = text.split(' '); let line='', y=Y;
+  for(const w of words){ const t = line ? line+' '+w : w; if(x.measureText(t).width > maxW && line){ x.fillText(line, X, y); line=w; y+=lh; } else line=t; }
+  if(line){ x.fillText(line, X, y); y+=lh; } return y;
+}
+function rr(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+W,Y,X+W,Y+H,r); x.arcTo(X+W,Y+H,X,Y+H,r); x.arcTo(X,Y+H,X,Y,r); x.arcTo(X,Y,X+W,Y,r); x.closePath(); }
+function svgImg(markup){ return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markup)); }
+function icImg(n, col){ return svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="${col}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`); }
+async function drawBilan(){
+  try{ await document.fonts.ready; }catch(e){}
+  const W=1240, H0=1754, H=2600, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d');
+  const F = (w,s)=>`${w} ${s}px Lato, "Segoe UI", Helvetica, Arial, sans-serif`;
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  const logo = await loadImg(LOGO); const lw=190, lh=lw*logo.height/logo.width; x.drawImage(logo, 90, 70, lw, lh);
+  x.textAlign='right'; x.fillStyle='#5d6678'; x.font=F(400,22);
+  x.fillText('L’équipe pédagogique de l’Institut français de Rabat', W-90, 100); x.fillText('Autoformation en ligne', W-90, 132);
+  const g = grand(), date = new Date(S.end || Date.now()).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  x.fillText(date, W-90, 164);
+  let y = 70+lh+36; const bw=(W-180-20)/3; ['#1a4ea1','#13806f','#c8553d'].forEach((c,i)=>{ x.fillStyle=c; x.fillRect(90+i*(bw+10), y, bw, 9); });
+  y += 60; x.textAlign='left';
+  x.fillStyle='#13806f'; x.font=F(700,21); x.fillText('BILAN D’AUTOFORMATION', 90, y); y+=54;
+  x.fillStyle='#114A9F'; x.font=F(900,42); x.fillText('Examinateur TCF : actualiser ses connaissances', 90, y); y+=40;
+  x.fillStyle='#5d6678'; x.font=F(400,25); x.fillText('Épreuve d’expression orale · '+(S.track==='IRN'?'TCF IRN':'TCF TP, QC, CA'), 90, y); y+=36;
+  x.fillStyle='#eef3fc'; rr(x,90,y,W-180,84,14); x.fill();
+  x.fillStyle='#5d6678'; x.font=F(700,18); x.fillText('NOM ET PRÉNOM', 120, y+33);
+  x.fillStyle='#1d2433'; x.font=F(900,31); x.fillText(`${S.nom} ${S.prenom}`, 120, y+69); y+=134;
+  x.fillStyle='#1d2433'; x.font=F(700,27); y = wrapText(x, 'Tu viens de compléter l’autoformation en ligne destinée aux examinateurs TCF.', 90, y, W-180, 38);
+  const R=92, cx=90+R+20, cy=y+R+22;
+  x.lineWidth=22; x.strokeStyle='#e8edf6'; x.beginPath(); x.arc(cx,cy,R,0,Math.PI*2); x.stroke();
+  const grd=x.createLinearGradient(cx-R,cy,cx+R,cy); grd.addColorStop(0,'#1a4ea1'); grd.addColorStop(.55,'#13806f'); grd.addColorStop(1,'#c8553d');
+  if(g.pct>0){ x.strokeStyle=grd; x.lineCap='round'; x.beginPath(); x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*g.pct/100); x.stroke(); }
+  x.textAlign='center'; x.fillStyle='#114A9F'; x.font=F(900,g.pct>=100?40:48); x.fillText(g.pct+' %', cx, cy+12);
+  x.font=F(700,18); x.fillStyle='#5d6678'; x.fillText(`${g.p} / ${g.mx} pts`, cx, cy+42);
+  x.textAlign='left'; const tx = cx+R+50;
+  x.fillStyle='#5d6678'; x.font=F(700,19); x.fillText('SCORE GLOBAL', tx, cy-52);
+  x.fillStyle='#114A9F'; x.font=F(900,42); x.fillText(mention(g.pct), tx, cy-4);
+  try{ const il = await svgImg(ILL.bilan().replace('<svg ','<svg width="480" height="340" ')); x.drawImage(il, W-90-200, cy-R+4, 200, 142); }catch(e){}
+  x.fillStyle='#1d2433'; x.font=F(400,22); wrapText(x, 'Parcours : diagnostic, rôle et posture, durées, accueil, conduite de l’entretien, cas limites et évaluation.', tx, cy+36, W-90-tx-215, 31);
+  y = cy+R+56;
+  const icos = await Promise.all(MODULES.map(m=>icImg(m.icon,'#ffffff').catch(()=>null)));
+  x.fillStyle='#114A9F'; x.font=F(900,26); x.fillText('Résultats par étape', 90, y); y+=22;
+  MODULES.forEach((m,i)=>{ const r=modScore(i);
+    x.fillStyle=m.color; rr(x,90,y+4,38,38,10); x.fill();
+    if(icos[i]) x.drawImage(icos[i], 98, y+12, 22, 22); else { x.fillStyle='#fff'; x.font=F(900,18); x.textAlign='center'; x.fillText(i+1,109,y+30); x.textAlign='left'; }
+    x.fillStyle='#1d2433'; x.font=F(700,21); x.fillText(`${i+1}. ${m.title}`, 142, y+20);
+    x.fillStyle='#eef1f6'; rr(x,142,y+30,W-142-230,13,6); x.fill();
+    x.fillStyle=m.color; rr(x,142,y+30,Math.max(13,(W-142-230)*r.pct/100),13,6); x.fill();
+    x.textAlign='right'; x.font=F(900,24); x.fillText(r.pct+' %', W-90, y+36); x.font=F(400,17); x.fillStyle='#5d6678'; x.fillText(`${r.p}/${r.mx} pts`, W-90, y+57); x.textAlign='left';
+    y+=57; });
+  y+=12;
+  const weak = MODULES.map((m,i)=>({m,r:modScore(i)})).filter(z=>z.r.pct<75);
+  const boxY=y; let yy=boxY+70; const TW=W-180-60;
+  // mesure
+  x.font=F(400,19); let need=0; weak.forEach(z=>{ need += 30 + Math.ceil(x.measureText(z.m.revoir).width / TW + .15)*25 + 10; });
+  const boxH = weak.length ? 56 + need : 96;
+  x.fillStyle='#fdf6e3'; rr(x,90,boxY,W-180,boxH,12); x.fill(); x.fillStyle='#a77a0c'; x.fillRect(90,boxY,7,boxH);
+  x.font=F(900,19); x.fillText('TES POINTS À REVOIR', 118, boxY+36);
+  if(weak.length) weak.forEach(z=>{ x.fillStyle=z.m.color; x.font=F(900,20); x.fillText(`${z.m.title} (${z.r.pct} %)`, 118, yy); x.fillStyle='#1d2433'; x.font=F(400,19); yy = wrapText(x, z.m.revoir, 118, yy+28, TW, 25) + 12; });
+  else { x.fillStyle='#1d2433'; x.font=F(400,20); x.fillText('Tu maîtrises l’ensemble des étapes : garde ton mémo à portée de main avant chaque session.', 118, yy); }
+  y = boxY+boxH+44;
+  x.fillStyle='#114A9F'; x.font=F(700,24);
+  y = wrapText(x, 'N’hésitez pas à aller vers l’équipe pédagogique pour toute question concernant la formation ou son contenu.', 90, y, W-180, 34);
+  const mi = await icImg('mail','#c8553d').catch(()=>null);
+  x.fillStyle='#c8553d'; x.font=F(700,23); if(mi) x.drawImage(mi, 90, y-17, 24, 24); x.fillText('Merci de nous faire parvenir le document PDF du score par mail.', 124, y+2); y+=44;
+  x.fillStyle='#114A9F'; x.font=F(900,24); x.fillText('L’équipe pédagogique de l’Institut français de Rabat', 90, y);
+  const HF = Math.max(H0, Math.ceil(y + 60 + 70));
+  const out=document.createElement('canvas'); out.width=W; out.height=HF; const o=out.getContext('2d');
+  o.fillStyle='#fff'; o.fillRect(0,0,W,HF); o.drawImage(cv,0,0);
+  o.fillStyle='#114A9F'; o.fillRect(0,HF-70,W,70);
+  o.fillStyle='#fff'; o.font=F(400,19); o.textAlign='center';
+  o.fillText('L’équipe pédagogique de l’Institut français de Rabat · Autoformation examinateurs TCF', W/2, HF-28);
+  return out;
+}
+function jpegPdf(dataURL, pw, ph){
+  const bin = atob(dataURL.split(',')[1]), img = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) img[i]=bin.charCodeAt(i);
+  const W=595.28, H=841.89, parts=[], offs=[]; let len=0;
+  const ascii = s => { const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i)&255; return u; };
+  const push = d => { const u = typeof d==='string' ? ascii(d) : d; parts.push(u); len+=u.length; };
+  const obj = (n, f) => { offs[n]=len; push(`${n} 0 obj\n`); f(); push('\nendobj\n'); };
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, ()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, ()=>push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3, ()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4, ()=>{ push(`<< /Type /XObject /Subtype /Image /Width ${pw} /Height ${ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`); push(img); push('\nendstream'); });
+  const sc = Math.min(1, (pw/ph) / (W/H)), iw = W*sc, ix = (W-iw)/2;
+  const cs = `q ${iw.toFixed(2)} 0 0 ${H} ${ix.toFixed(2)} 0 cm /Im0 Do Q`;
+  obj(5, ()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  const xr = len; push('xref\n0 6\n0000000000 65535 f \n'); for(let n=1;n<=5;n++) push(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+  push(`trailer\n<< /Size 6 /Root 1 0 R /Info << /Title (Bilan - Examinateur TCF) /Producer (Institut francais de Rabat) >> >>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+async function downloadPdf(){
+  const btn=$('#pdfBtn'), msg=$('#pdfMsg'); btn.disabled=true; msg.textContent='Préparation du bilan…';
+  try{
+    const cv = await drawBilan(); const blob = jpegPdf(cv.toDataURL('image/jpeg',.9), cv.width, cv.height);
+    const fname = `Bilan_examinateur_TCF_${(S.nom+'_'+S.prenom).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_-]+/g,'_')}.pdf`;
+    if(DL){
+      try{ await DL.save({filename:fname, data:blob}); msg.textContent='✔ Bilan enregistré.'; }
+      catch(e){ msg.textContent = (e && e.code==='declined') ? 'Téléchargement annulé.' : 'Le téléchargement n’est pas disponible ici. Ouvrez le fichier HTML de l’autoformation pour télécharger votre bilan.'; }
+    } else {
+      const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 4000); msg.textContent='✔ Bilan téléchargé.';
+    }
+  }catch(e){ msg.textContent='Une erreur est survenue pendant la création du PDF. Réessayez.'; console.error(e); }
+  btn.disabled=false;
+}
+
+/* ================== DÉMARRAGE ================== */
+document.querySelector('#score .sic').innerHTML = ic('star',16);
+updAudioUI();
+if(saved && saved.started && saved.finished){ /* écran d'accueil propose de revoir le bilan */ }
+render();
+</script>
+</body>
+</html>
